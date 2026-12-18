@@ -34,7 +34,7 @@ You push from inside the container, through `gh`, with a token of your own
 (in a Codespace, with the token GitHub gives it). A checkout whose `origin` is
 an SSH URL works too: the container rewrites GitHub SSH URLs to HTTPS, since it
 has no SSH agent.
-Setting up that token, pushing tracker changes with `bin/push.bash`, what the
+Setting up that token, pushing tracker changes with `dev`'s `bin/push.bash`, what the
 container cannot do, and moving from the old host clone of `dev` are in the
 org guide's
 [Working in a devcontainer](https://github.com/ourPLCC/dev/blob/main/CONTRIBUTING.md#working-in-a-devcontainer).
