@@ -19,7 +19,7 @@
 	"containerEnv": {
 		"BACKLOG_CWD": "/workspaces/change-requests",
 		"GIT_TERMINAL_PROMPT": "0",
-		"GIT_CONFIG_COUNT": "5",
+		"GIT_CONFIG_COUNT": "7",
 		"GIT_CONFIG_KEY_0": "safe.directory",
 		"GIT_CONFIG_VALUE_0": "/workspaces/dev",
 		"GIT_CONFIG_KEY_1": "safe.directory",
@@ -29,12 +29,19 @@
 		"GIT_CONFIG_KEY_3": "credential.https://github.com.helper",
 		"GIT_CONFIG_VALUE_3": "",
 		"GIT_CONFIG_KEY_4": "credential.https://github.com.helper",
-		"GIT_CONFIG_VALUE_4": "!gh auth git-credential"
+		"GIT_CONFIG_VALUE_4": "!gh auth git-credential",
+		// gh's helper answers only HTTPS, and no SSH agent is reachable, so a
+		// checkout cloned on the host with an SSH origin fetches and pushes
+		// over HTTPS instead.
+		"GIT_CONFIG_KEY_5": "url.https://github.com/.insteadOf",
+		"GIT_CONFIG_VALUE_5": "git@github.com:",
+		"GIT_CONFIG_KEY_6": "url.https://github.com/.insteadOf",
+		"GIT_CONFIG_VALUE_6": "ssh://git@github.com/"
 	},
 	"remoteEnv": {
 		"SSH_AUTH_SOCK": ""
 	},
-	"postCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude /home/vscode/.config /home/vscode/.config/gh && git -C ${containerWorkspaceFolder} status >/dev/null && ${containerWorkspaceFolder}/bin/install/claude-imports.bash && ${containerWorkspaceFolder}/bin/install/shared-clones.bash && ${containerWorkspaceFolder}/bin/install/backlog.bash && git -C /workspaces/dev status >/dev/null && git -C /workspaces/change-requests status >/dev/null",
+	"postCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude /home/vscode/.config /home/vscode/.config/gh && git -C ${containerWorkspaceFolder} status >/dev/null && ${containerWorkspaceFolder}/bin/install/claude-imports.bash && if ${containerWorkspaceFolder}/bin/install/shared-clones.bash; then ${containerWorkspaceFolder}/bin/install/backlog.bash && git -C /workspaces/dev status >/dev/null && git -C /workspaces/change-requests status >/dev/null; else echo 'postCreateCommand: shared clones failed; skipped backlog. Once online, rerun bin/install/shared-clones.bash, then bin/install/backlog.bash' >&2; fi",
 
 	"customizations": {
 		"codespaces": {

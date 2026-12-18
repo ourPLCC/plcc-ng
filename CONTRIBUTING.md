@@ -31,7 +31,9 @@ version `dev` pins and is skipped when a clone fails. The container points the
 plcc-ng issue numbers still resolve: `#160` is `CR-160`.
 
 You push from inside the container, through `gh`, with a token of your own
-(in a Codespace, with the token GitHub gives it).
+(in a Codespace, with the token GitHub gives it). A checkout whose `origin` is
+an SSH URL works too: the container rewrites GitHub SSH URLs to HTTPS, since it
+has no SSH agent.
 Setting up that token, pushing tracker changes with `bin/push.bash`, what the
 container cannot do, and moving from the old host clone of `dev` are in the
 org guide's
