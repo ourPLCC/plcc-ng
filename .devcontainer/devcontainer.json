@@ -41,7 +41,7 @@
 	"remoteEnv": {
 		"SSH_AUTH_SOCK": ""
 	},
-	"postCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude /home/vscode/.config /home/vscode/.config/gh && git -C ${containerWorkspaceFolder} status >/dev/null && ${containerWorkspaceFolder}/bin/install/claude-imports.bash && if ${containerWorkspaceFolder}/bin/install/shared-clones.bash; then ${containerWorkspaceFolder}/bin/install/backlog.bash && git -C /workspaces/dev status >/dev/null && git -C /workspaces/change-requests status >/dev/null; else echo 'postCreateCommand: shared clones failed; skipped backlog. Once online, rerun bin/install/shared-clones.bash, then bin/install/backlog.bash' >&2; fi",
+	"postCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude /home/vscode/.config /home/vscode/.config/gh && git -C ${containerWorkspaceFolder} status >/dev/null && ${containerWorkspaceFolder}/bin/install/claude-imports.bash && if ${containerWorkspaceFolder}/bin/install/shared-clones.bash; then { ${containerWorkspaceFolder}/bin/install/backlog.bash || echo 'postCreateCommand: backlog install failed. Once online, rerun bin/install/backlog.bash' >&2; } && git -C /workspaces/dev status >/dev/null && git -C /workspaces/change-requests status >/dev/null; else echo 'postCreateCommand: shared clones failed; skipped backlog. Once online, rerun bin/install/shared-clones.bash, then bin/install/backlog.bash' >&2; fi",
 
 	"customizations": {
 		"codespaces": {
