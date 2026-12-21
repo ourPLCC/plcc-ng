@@ -348,3 +348,97 @@ def test_emit_generated_main_non_string_return_is_specification_error(tmp_path, 
     assert spec_error_records, f"No specification_error record found in: {result.stdout}"
     assert 'must return a string' in spec_error_records[0]['message']
     assert result.returncode != 0
+
+
+def _arith_tree_json(lexeme):
+    return json.dumps({
+        "kind": "tree",
+        "rule": "program",
+        "children": [
+            ["expr", {
+                "kind": "tree", "rule": "Expr", "children": [
+                    ["term", {"kind": "tree", "rule": "Term", "children": [
+                        ["num", {"kind": "token", "name": "NUM", "lexeme": lexeme}]
+                    ]}],
+                    ["rest", {"kind": "tree", "rule": "ExprRest", "children": []}]
+                ]
+            }]
+        ]
+    })
+
+
+def _run_program_body(tmp_path, monkeypatch, body, input_lines):
+    """Emit the arith model with Program's body replaced; run main.js on input_lines.
+
+    Returns (records after the ready record, return code).
+    """
+    model = _arith_model()
+    model['semantic_sections'][0]['fragments'][0] = {
+        "class_name": "Program", "kind": "body", "body": body,
+    }
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    run_main([f'--output={tmp_path}'])
+    result = subprocess.run(
+        ['node', str(tmp_path / 'main.js')],
+        input=''.join(line + '\n' for line in input_lines),
+        capture_output=True,
+        text=True,
+    )
+    records = [json.loads(l) for l in result.stdout.splitlines() if l]
+    assert records[0] == {"kind": "ready"}
+    return records[1:], result.returncode
+
+
+def test_emit_generated_main_other_exception_returns_runtime_error(tmp_path, monkeypatch):
+    body = (
+        "_run() {\n"
+        "    if (this.expr.term.num.lexeme === '1') return String.fromCodePoint(-5);\n"
+        "    return String(this.expr.eval());\n"
+        "}"
+    )
+    records, returncode = _run_program_body(
+        tmp_path, monkeypatch, body, [_arith_tree_json('1'), _arith_tree_json('3')])
+    assert records == [
+        {"kind": "runtime_error", "type": "RangeError", "message": "Invalid code point -5"},
+        {"kind": "result", "value": "3"},
+    ]
+    assert returncode == 0
+
+
+def test_emit_generated_main_stack_exhaustion_returns_runtime_error(tmp_path, monkeypatch):
+    body = (
+        "_run() {\n"
+        "    if (this.expr.term.num.lexeme === '1') return String(this._depth(100000));\n"
+        "    return String(this.expr.eval());\n"
+        "}\n"
+        "_depth(n) {\n"
+        "    return n === 0 ? 0 : 1 + this._depth(n - 1);\n"
+        "}"
+    )
+    records, returncode = _run_program_body(
+        tmp_path, monkeypatch, body, [_arith_tree_json('1'), _arith_tree_json('3')])
+    assert records[0]['kind'] == 'runtime_error'
+    assert records[0]['type'] == 'RangeError'
+    assert 'Maximum call stack size exceeded' in records[0]['message']
+    assert records[1] == {"kind": "result", "value": "3"}
+    assert returncode == 0
+
+
+def test_emit_generated_main_language_error_subclass_returns_error(tmp_path, monkeypatch):
+    body = (
+        "_run() {\n"
+        "    class Oops extends LanguageError {}\n"
+        "    throw new Oops('nope');\n"
+        "}"
+    )
+    records, _ = _run_program_body(tmp_path, monkeypatch, body, [_arith_tree_json('1')])
+    assert records[0]['kind'] == 'error'
+    assert records[0]['message'] == 'nope'
+
+
+def test_emit_generated_main_undeserializable_input_is_specification_error(tmp_path, monkeypatch):
+    body = "_run() {\n    return String(this.expr.eval());\n}"
+    unregistered_rule = json.dumps({"kind": "tree", "rule": "NoSuchRule", "children": []})
+    records, returncode = _run_program_body(tmp_path, monkeypatch, body, [unregistered_rule])
+    assert records[0]['kind'] == 'specification_error'
+    assert returncode != 0
