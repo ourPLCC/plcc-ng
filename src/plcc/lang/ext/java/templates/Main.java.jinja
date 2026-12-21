@@ -21,44 +21,48 @@ public class Main {
         while ((line = reader.readLine()) != null) {
             line = line.trim();
             if (line.isEmpty()) continue;
+            {{ start_class }} root;
+            java.lang.reflect.Method m;
             try {
-                {{ start_class }} root = ({{ start_class }}) deserializer.deserialize(new JSONObject(line));
-                java.lang.reflect.Method m = {{ start_class }}.class.getMethod("{{ entry_point }}");
-                Object result = m.invoke(root);
-                if (result == null) {
-                    throw new IllegalStateException("{{ entry_point }}() must return a string, got null");
-                }
-                JSONObject record = new JSONObject();
-                record.put("kind", "result");
-                record.put("value", result.toString());
-                System.out.println(record.toString());
-                System.out.flush();
+                root = ({{ start_class }}) deserializer.deserialize(new JSONObject(line));
+                m = {{ start_class }}.class.getMethod("{{ entry_point }}");
+            } catch (Exception e) {
+                emitRecord("specification_error", e);
+                System.exit(1);
+                return;
+            }
+            Object result;
+            try {
+                result = m.invoke(root);
             } catch (java.lang.reflect.InvocationTargetException ite) {
                 Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
-                JSONObject record = new JSONObject();
-                if (cause instanceof LanguageError) {
-                    record.put("kind", "error");
-                    record.put("type", cause.getClass().getSimpleName());
-                    record.put("message", cause.getMessage() != null ? cause.getMessage() : "");
-                    System.out.println(record.toString());
-                    System.out.flush();
-                } else {
-                    record.put("kind", "specification_error");
-                    record.put("type", cause.getClass().getSimpleName());
-                    record.put("message", cause.getMessage() != null ? cause.getMessage() : "");
-                    System.out.println(record.toString());
-                    System.out.flush();
-                    System.exit(1);
-                }
+                emitRecord(cause instanceof LanguageError ? "error" : "runtime_error", cause);
+                continue;
             } catch (Exception e) {
-                JSONObject record = new JSONObject();
-                record.put("kind", "specification_error");
-                record.put("type", e.getClass().getSimpleName());
-                record.put("message", e.getMessage() != null ? e.getMessage() : "");
-                System.out.println(record.toString());
-                System.out.flush();
+                emitRecord("specification_error", e);
                 System.exit(1);
+                return;
             }
+            if (result == null) {
+                emitRecord("specification_error",
+                        new IllegalStateException("{{ entry_point }}() must return a string, got null"));
+                System.exit(1);
+                return;
+            }
+            JSONObject record = new JSONObject();
+            record.put("kind", "result");
+            record.put("value", result.toString());
+            System.out.println(record.toString());
+            System.out.flush();
         }
+    }
+
+    private static void emitRecord(String kind, Throwable t) {
+        JSONObject record = new JSONObject();
+        record.put("kind", kind);
+        record.put("type", t.getClass().getSimpleName());
+        record.put("message", t.getMessage() != null ? t.getMessage() : "");
+        System.out.println(record.toString());
+        System.out.flush();
     }
 }
