@@ -47,3 +47,26 @@ def test_build_diagram_inheritance_arrow():
 def test_build_diagram_field():
     result = build_diagram(_MODEL)
     assert 'left: Expr' in result
+
+
+def test_build_diagram_list_field_shows_list_of_element_type():
+    result = build_diagram(_model_with_field(
+        {"name": "expList", "type": "Exp", "is_list": True}))
+    assert '  expList: List[Exp]\n' in result
+
+
+def test_build_diagram_non_list_field_shows_bare_type():
+    result = build_diagram(_model_with_field(
+        {"name": "exp", "type": "Exp", "is_list": False}))
+    assert '  exp: Exp\n' in result
+
+
+def _model_with_field(field):
+    return {
+        "start": "Rands",
+        "classes": [
+            {"name": "Rands", "abstract": False, "extends": None,
+             "fields": [field]},
+        ],
+        "semantic_sections": [],
+    }

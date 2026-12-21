@@ -59,6 +59,12 @@ def _render_class(cls):
         return [f'abstract class {cls["name"]}']
     result = [f'class {cls["name"]} {{']
     for field in cls.get('fields', []):
-        result.append(f'  {field["name"]}: {field["type"]}')
+        result.append(f'  {field["name"]}: {_render_type(field)}')
     result.append('}')
     return result
+
+
+def _render_type(field):
+    if field.get('is_list'):
+        return f'List[{field["type"]}]'
+    return field['type']
