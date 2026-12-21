@@ -161,8 +161,9 @@ input selects one of two modes.
 
 Use this to retry a semantic-release stage that failed before
 tagging (see above). It is identical to a push-triggered release:
-semantic-release computes the next version from unreleased commits; if there is something to release
-it tags, updates the CHANGELOG, builds, publishes to TestPyPI,
+semantic-release computes the next version from unreleased commits;
+if there is something to release it tags, updates the CHANGELOG,
+builds, publishes to TestPyPI,
 smoke-tests the TestPyPI install, publishes to PyPI, and creates the
 GitHub Release. If nothing is releasable, the run ends after the
 semantic-release job.
