@@ -71,3 +71,36 @@ setup() {
     [[ "${lines[0]}" == "3" ]]
     [[ "${lines[1]}" == "4" ]]
 }
+
+@test "plcc-rep continues after a runtime error" {
+    cat > rt.plcc << 'SPEC'
+token NUM '-?\d+'
+skip WS '\s+'
+%
+<Program> ::= <NUM:num>
+%
+Python
+Program
+%%%
+def _run(self):
+    n = int(self.num.lexeme)
+    if n < 0:
+        return chr(n)
+    if n == 1000:
+        return str(self._depth(100000))
+    return str(n)
+
+def _depth(self, n):
+    return 0 if n == 0 else 1 + self._depth(n - 1)
+%%%
+SPEC
+    run --separate-stderr bash -c "printf '1\n-5\n1000\n2\n' | plcc-rep -s rt.plcc"
+    [ "$status" -eq 0 ]
+    [ "${#lines[@]}" -eq 4 ]
+    [ "${lines[0]}" = "1" ]
+    [ "${lines[1]}" = "Runtime error: ValueError: chr() arg not in range(0x110000)" ]
+    [[ "${lines[2]}" == "Runtime error: RecursionError: maximum recursion depth exceeded"* ]]
+    [ "${lines[3]}" = "2" ]
+    [[ "$output" != *"Fix the errors"* ]]
+    [[ "$stderr" != *"Fix the errors"* ]]
+}

@@ -253,39 +253,97 @@ def test_emit_generated_main_language_error_returns_error_record(tmp_path, monke
     assert error_records[0]['message'] == 'type mismatch'
 
 
-def test_emit_generated_main_other_exception_returns_specification_error(tmp_path, monkeypatch):
-    model = _arith_model()
-    model['semantic_sections'][0]['fragments'].append({
-        "class_name": "Program", "kind": "body",
-        "body": "def _run(self):\n    raise ValueError('stack underflow')"
-    })
-    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
-    run_main([f'--output={tmp_path}'])
-    tree_json = json.dumps({
+def _arith_tree_json(lexeme):
+    return json.dumps({
         "kind": "tree",
         "rule": "program",
         "children": [
             ["expr", {
                 "kind": "tree", "rule": "Expr", "children": [
                     ["term", {"kind": "tree", "rule": "Term", "children": [
-                        ["num", {"kind": "token", "name": "NUM", "lexeme": "1"}]
+                        ["num", {"kind": "token", "name": "NUM", "lexeme": lexeme}]
                     ]}],
                     ["rest", {"kind": "tree", "rule": "ExprRest", "children": []}]
                 ]
             }]
         ]
     })
+
+
+def _run_program_body(tmp_path, monkeypatch, body, input_lines):
+    """Emit the arith model with Program's body replaced; run main.py on input_lines.
+
+    Returns (records after the ready record, return code).
+    """
+    model = _arith_model()
+    model['semantic_sections'][0]['fragments'][0] = {
+        "class_name": "Program", "kind": "body", "body": body,
+    }
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    run_main([f'--output={tmp_path}'])
     result = subprocess.run(
         [sys.executable, str(tmp_path / 'main.py')],
-        input=tree_json + '\n',
+        input=''.join(line + '\n' for line in input_lines),
         capture_output=True,
         text=True,
     )
     records = [json.loads(l) for l in result.stdout.splitlines() if l]
-    spec_error_records = [r for r in records if r.get('kind') == 'specification_error']
-    assert spec_error_records, f"No specification_error record found in: {result.stdout}"
-    assert 'stack underflow' in spec_error_records[0]['message']
-    assert result.returncode != 0
+    assert records[0] == {"kind": "ready"}
+    return records[1:], result.returncode
+
+
+def test_emit_generated_main_other_exception_returns_runtime_error(tmp_path, monkeypatch):
+    body = (
+        "def _run(self):\n"
+        "    if self.expr.term.num.lexeme == '1':\n"
+        "        raise ValueError('stack underflow')\n"
+        "    return str(self.expr.eval())"
+    )
+    records, returncode = _run_program_body(
+        tmp_path, monkeypatch, body, [_arith_tree_json('1'), _arith_tree_json('3')])
+    assert records == [
+        {"kind": "runtime_error", "type": "ValueError", "message": "stack underflow"},
+        {"kind": "result", "value": "3"},
+    ]
+    assert returncode == 0
+
+
+def test_emit_generated_main_recursion_error_returns_runtime_error(tmp_path, monkeypatch):
+    body = (
+        "def _run(self):\n"
+        "    if self.expr.term.num.lexeme == '1':\n"
+        "        return str(self._depth(100000))\n"
+        "    return str(self.expr.eval())\n"
+        "\n"
+        "def _depth(self, n):\n"
+        "    return 0 if n == 0 else 1 + self._depth(n - 1)"
+    )
+    records, returncode = _run_program_body(
+        tmp_path, monkeypatch, body, [_arith_tree_json('1'), _arith_tree_json('3')])
+    assert records[0]['kind'] == 'runtime_error'
+    assert records[0]['type'] == 'RecursionError'
+    assert records[1] == {"kind": "result", "value": "3"}
+    assert returncode == 0
+
+
+def test_emit_generated_main_language_error_subclass_returns_error(tmp_path, monkeypatch):
+    body = (
+        "def _run(self):\n"
+        "    class Oops(LanguageError):\n"
+        "        pass\n"
+        "    raise Oops('nope')"
+    )
+    records, _ = _run_program_body(tmp_path, monkeypatch, body, [_arith_tree_json('1')])
+    assert records[0]['kind'] == 'error'
+    assert records[0]['message'] == 'nope'
+
+
+def test_emit_generated_main_undeserializable_input_is_specification_error(tmp_path, monkeypatch):
+    body = "def _run(self):\n    return str(self.expr.eval())"
+    unregistered_rule = json.dumps({"kind": "tree", "rule": "NoSuchRule", "children": []})
+    records, returncode = _run_program_body(tmp_path, monkeypatch, body, [unregistered_rule])
+    assert records[0]['kind'] == 'specification_error'
+    assert returncode != 0
 
 
 def test_default_run_returns_instead_of_printing(tmp_path, monkeypatch):
