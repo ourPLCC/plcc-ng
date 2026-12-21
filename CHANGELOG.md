@@ -1,6 +1,346 @@
 # CHANGELOG
 
 
+## v2.0.5 (2026-12-21)
+
+### Bug Fixes
+
+- **diagram**: Show arbno fields as lists in class diagrams
+  ([`952bd17`](https://github.com/ourPLCC/plcc-ng/commit/952bd1745357b82085564ac8fa175bf17dd607f7))
+
+A field from an arbno (`**=`) rule holds a list, but the class diagram drew it as a single value of
+  the element type. Render it as List[T], using the is_list flag the model already carries.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Chores
+
+- Deny gh merge and login to agents; check out LF everywhere
+  ([`0559550`](https://github.com/ourPLCC/plcc-ng/commit/055955021afeaebd8894ce03b17301e097a61a40))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- Put each AGENTS.md import on its own line
+  ([`d69e904`](https://github.com/ourPLCC/plcc-ng/commit/d69e9046ee686bb6ddf558b472bf9c7d7492f797))
+
+Claude Code reads an @import up to the next whitespace, so the trailing commas made it look for
+  "ORG-AGENTS.md," and "CONTRIBUTING.md," and silently skip both org files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- Retire in-repo issue tracker for ourPLCC/change-requests (issue #199)
+  ([`a995918`](https://github.com/ourPLCC/plcc-ng/commit/a995918817e12686a188911911c957e90eaa1f30))
+
+Issues now live in the central ourPLCC/change-requests tracker as CR-N (plcc-ng's legacy numbers are
+  unchanged). Links into dev-docs/issues/ are rewritten to CR IDs; bin/issues/, the roadmap, and the
+  issue conventions are removed; CLAUDE.md and CONTRIBUTING.md point to the tracker README.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Approve AGENTS.md's imports from ../dev
+  ([`1a93a17`](https://github.com/ourPLCC/plcc-ng/commit/1a93a170a00ec70b183a7d09cd01e36f91bd30e3))
+
+Claude Code skips unapproved imports from outside the repo without an error and did not prompt for
+  them, and the approval lives in ~/.claude.json, which a rebuild discards. postCreateCommand now
+  runs bin/install/claude-imports.bash to set it, and CONTRIBUTING.md says so.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Clone and mount the tracker as ourPLCC/dev
+  ([`d7f2300`](https://github.com/ourPLCC/plcc-ng/commit/d7f2300889fbd99e2825e7b2801cd8a78c37f379))
+
+The tracker repo was renamed from ourPLCC/change-requests to ourPLCC/dev. Clone it as ../dev, mount
+  it at /workspaces/dev, and point BACKLOG_CWD and safe.directory there.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Clone dev and change-requests into shared volumes
+  ([`71ece29`](https://github.com/ourPLCC/plcc-ng/commit/71ece2954b747ca646a5571c4c5cf26cc690247e))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Install the pinned backlog from the shared dev clone
+  ([`919e700`](https://github.com/ourPLCC/plcc-ng/commit/919e700b938648918b484448c5faa28b8f411370))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Mount central issue tracker and install pinned Backlog.md (issue #199)
+  ([`93ec056`](https://github.com/ourPLCC/plcc-ng/commit/93ec0562fea9d69c8b913ef50170c46596eca0fa))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Never move aside a shared clone that holds commits
+  ([`2165c41`](https://github.com/ourPLCC/plcc-ng/commit/2165c41f80df8ad0d2ea16a7f212f9737c1863ee))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Persist ~/.claude in a named volume
+  ([`aa4cbd8`](https://github.com/ourPLCC/plcc-ng/commit/aa4cbd8ab7662d96ab272edf1dc164d3338e758e))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Pin the github-cli feature
+  ([`468ba60`](https://github.com/ourPLCC/plcc-ng/commit/468ba608b98af1ba6ccb81229b319a4108771bdc))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Push through gh and clone the shared repos into volumes
+  ([`d468cc2`](https://github.com/ourPLCC/plcc-ng/commit/d468cc28ebd7eaa5784070d0d50eaec65a9968d7))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Remove the forwarded SSH agent socket on attach
+  ([`526eccb`](https://github.com/ourPLCC/plcc-ng/commit/526eccbf1b96f08f01f719afd4dfe5a3231294af))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Rewrite GitHub SSH remotes to HTTPS; survive a failed clone
+  ([`a66c866`](https://github.com/ourPLCC/plcc-ng/commit/a66c866f1bc103fb43bb03dac74b8fa833797061))
+
+A checkout cloned on the host with an SSH origin could neither fetch nor push: the container has no
+  SSH agent and gh's helper answers only HTTPS.
+
+git now rewrites git@github.com: and ssh://git@github.com/ to HTTPS.
+
+A failed clone made postCreateCommand fail, contrary to CONTRIBUTING.md, and a failed
+  postCreateCommand also skips postStart and postAttach. It now warns and skips backlog instead.
+
+Ported from languages-ng (CR-1028).
+
+Part of CR-1027.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Stop installing HLS and Stack
+  ([`53ac4fa`](https://github.com/ourPLCC/plcc-ng/commit/53ac4faf30c43b9c2524194e81c85af75fe77b21))
+
+ghcup's installer treats any non-empty BOOTSTRAP_HASKELL_INSTALL_HLS as yes, including 0, and has no
+  BOOTSTRAP_HASKELL_INSTALL_STACK setting. So every new container installed both. Leave the HLS
+  variable unset, and set BOOTSTRAP_HASKELL_INSTALL_NO_STACK, the installer's real opt-out.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Survive a failed backlog install
+  ([`7ba3355`](https://github.com/ourPLCC/plcc-ng/commit/7ba335550a8ea8155421e560be3d844ce9b7fbad))
+
+backlog.bash ran inside the shared-clones branch of postCreateCommand's && chain without a fallback.
+  Offline, with the volumes already filled by an earlier build or another ourPLCC container, the
+  clones succeed but npm cannot install backlog, so postCreateCommand failed and skipped postStart
+  and postAttach, including the SSH socket removal. It now warns and goes on, and CONTRIBUTING says
+  to rerun the script. Ported from plcc-ng-devcontainer (06f99741, CR-1030).
+
+Part of CR-1027.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Treat a failing backlog --version as not installed
+  ([`abb9bc4`](https://github.com/ourPLCC/plcc-ng/commit/abb9bc48e93c32662ecdd5b28c7027a81d129d06))
+
+Under set -e, a backlog whose --version fails made --check exit non-zero, which breaks the
+  postStartCommand chain it is meant never to break. It now warns and succeeds, and install mode
+  reinstalls.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **devcontainer**: Trust the plcc-ng and tracker mounts by exact path (issue #199)
+  ([`bedf5c5`](https://github.com/ourPLCC/plcc-ng/commit/bedf5c5a2eee9acb0e3cff973442750cc49517d1))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Continuous Integration
+
+- Declare read-only permissions in the PR workflows
+  ([`87ea3cc`](https://github.com/ourPLCC/plcc-ng/commit/87ea3ccef4b950359b59db1b22223ef075daf261))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **docs**: Push gh-pages with the release App's token
+  ([`1677d89`](https://github.com/ourPLCC/plcc-ng/commit/1677d89dee56d830f42e47787929510486534b6d))
+
+The gh-pages ruleset names the release App as its only bypass actor, so GITHUB_TOKEN can no longer
+  push there. The job runs in the release environment, which holds the App's secrets.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **release**: Run the App-token jobs in the release environment
+  ([`cbebf61`](https://github.com/ourPLCC/plcc-ng/commit/cbebf61b6f3f0d32f61f4dd2dd4baf55c4735b9a))
+
+semantic-release and create-release get the App's secrets from the release environment, which only
+  main and v* tags can use. The workflow's token drops to read-only; only publish keeps id-token:
+  write, for PyPI trusted publishing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Documentation
+
+- Build on the org developer guide in ourPLCC/dev
+  ([`0742e76`](https://github.com/ourPLCC/plcc-ng/commit/0742e76f129ae2d700819bd293b59c97211838d6))
+
+Replace CLAUDE.md with AGENTS.md, which imports the org agent rules, the org developer guide, and
+  CONTRIBUTING.md, and keeps only the agent rule specific to this repo. CONTRIBUTING.md now opens by
+  pointing to the org guide, drops the material that guide covers (tracking work, branch naming,
+  commit style), says it has no deviations, and gains a development-environment section covering the
+  ../dev clone and the one-time approval Claude Code asks for before loading imports from outside
+  the repo. The PR template names ourPLCC/dev.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- Name the change request in the PR template (issue #199)
+  ([`9dd0ef4`](https://github.com/ourPLCC/plcc-ng/commit/9dd0ef46c19dd34b01580dae76ae075b75ee37f0))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **contributing**: Describe the shared volumes in place of the ../dev clone
+  ([`9703e29`](https://github.com/ourPLCC/plcc-ng/commit/9703e293dee4af63c0f77bb45a7ebb5036cde303))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **contributing**: Say bin/push.bash is dev's
+  ([`f189fbe`](https://github.com/ourPLCC/plcc-ng/commit/f189fbefb193a87afac015218d07a8591cb9be87))
+
+"pushing tracker changes with bin/push.bash" read as a script in this repo; it lives in dev.
+  languages-ng made the same change.
+
+Part of CR-1027.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **contributing**: Sharpen the devcontainer recovery and token notes
+  ([`939852e`](https://github.com/ourPLCC/plcc-ng/commit/939852e6e9d9cbe81e9337eeb6f1b5cf58c8040e))
+
+Say to rerun backlog.bash after an offline clone, that a Codespace uses GitHub's token, and that dev
+  is fast-forwarded only as a clean checkout of main.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **issues**: Close issue 189 (superseded by #199), update roadmap
+  ([`dae6e66`](https://github.com/ourPLCC/plcc-ng/commit/dae6e6666a2e14192a0c70f5651dec6211da68cc))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **issues**: Close issue 194 (plcc-diagram-plantuml-ssl-verify-failed), update roadmap
+  ([`677bd08`](https://github.com/ourPLCC/plcc-ng/commit/677bd085727df8770a1832d057694e4e256b95fe))
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+- **issues**: Close issue 199 (central tracker), update roadmap
+  ([`64ce841`](https://github.com/ourPLCC/plcc-ng/commit/64ce8415692622219398ee1c3e5b558ab5e8746c))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **issues**: File 195 - optionally generate Python output as a single module
+  ([`048bc61`](https://github.com/ourPLCC/plcc-ng/commit/048bc6190b44591241badf8cfbcefa229b641420))
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+- **issues**: File 196 - a Java top fragment is silently discarded
+  ([`d2d7a5b`](https://github.com/ourPLCC/plcc-ng/commit/d2d7a5bb7cc1e0db9e00aea5088035248da3bc93))
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+- **issues**: File 197 - language-neutral fragment hook names
+  ([`f2d4835`](https://github.com/ourPLCC/plcc-ng/commit/f2d483572328ccbe2817bae8875a134e00a205b4))
+
+Mark #195 blocked on resolving #197's hook names, and amend its design to use module-targeted hooks
+  instead of hoisting Class:top/Class:import into the merged module.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+- **issues**: File 198 - grammar class names can collide with generated files
+  ([`9661f86`](https://github.com/ourPLCC/plcc-ng/commit/9661f86c7aafeca308ca437a5c4345ce69f78a7d))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **issues**: File 199 - move issue tracking to a central Backlog.md repo
+  ([`1a6851f`](https://github.com/ourPLCC/plcc-ng/commit/1a6851f1864e5eeda165eb52b71edba7d9655f72))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **issues**: Record 197 design discussion - keep names, add before/after/raw
+  ([`f14e3c5`](https://github.com/ourPLCC/plcc-ng/commit/f14e3c5da9314b736a4d666a0d9d792df27f18cd))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Add change-requests as the tracker's own project value
+  ([`323a5b1`](https://github.com/ourPLCC/plcc-ng/commit/323a5b16995d54df76729228f5424768012d3f0d))
+
+The project list covered only code repos, so work on the tracker itself (its config, checks, CI,
+  migration tooling) had no valid project.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Apply independent review to central tracker design (issue #199)
+  ([`afe309d`](https://github.com/ourPLCC/plcc-ng/commit/afe309d163b388d7657900d09fad7d175fc29345))
+
+Won't-do work is completed with a wontdo label instead of archived (archiving frees the top ID for
+  reuse and hides CRs from lookup); check_active_branches must be true for the pre-allocation fetch;
+  legacy sections fold into the Description so search finds them; migration handles duplicate legacy
+  numbers, abandoned issues, cross-repo mentions, and re-runs from main at switchover; check rules
+  tightened.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Design for central change-request tracker (issue #199)
+  ([`9ed027a`](https://github.com/ourPLCC/plcc-ng/commit/9ed027ad708c6494f84bba5c8203b6c5dbd5baa7))
+
+One Backlog.md tracker in ourPLCC/issues for all active ourPLCC repos: CR-N IDs with per-repo
+  offsets for legacy issues, drafts for undecided work, default statuses, one project per CR,
+  branch-name citation, plans not kept, and a two-phase bootstrap migrating plcc-ng first.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Design for optional single-module Python output (issue #195)
+  ([`96314db`](https://github.com/ourPLCC/plcc-ng/commit/96314dbd1b1a13fed395ec52986e0b432e38a856))
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+- **specs**: Reject the file kind under single-module in the 195 design
+  ([`6659d56`](https://github.com/ourPLCC/plcc-ng/commit/6659d5685ca1e08d20e1853c8ecc9726539098d4))
+
+The spec said standalone blocks convert to module:head/module:tail but never stated that the 'file'
+  kind is itself rejected, leaving the error contract incomplete. Note that 'file' is reached by
+  fall-through, so the check must test the computed kind rather than look for a tag.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+
+- **specs**: Rename tracker repo to change-requests (issue #199)
+  ([`8015402`](https://github.com/ourPLCC/plcc-ng/commit/8015402e56e6ae57fab922944ed9b85eb70cd4be))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Write the tracker check script in Python (issue #199)
+  ([`3052f03`](https://github.com/ourPLCC/plcc-ng/commit/3052f03de9459b6ec9ffa730d71e56bc82a79a2d))
+
+It runs on the host at pre-push as well as in the container; Python stdlib avoids depending on the
+  host's bash version and BSD/GNU tools.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Refactoring
+
+- **ll1**: Reduce FollowSetBuilder occurrence update to the forward walk
+  ([`8b845fc`](https://github.com/ourPLCC/plcc-ng/commit/8b845fc37aec408e0780592a0a3cdbb2e6997cb3))
+
+Drop the dead last-occurrence branch (the loop's else clause covers it), rename
+  _addFirstOfNextSymbol to _addFirstOfSymbol, replace the list-wrapped _canDeriveEmpty with a
+  single-symbol _isNullable, and rename the rules parameter to production. No behavior change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Testing
+
+- **ll1**: Guard the CR-188 FOLLOW fix at the parse-table layer
+  ([`90994d9`](https://github.com/ourPLCC/plcc-ng/commit/90994d9b6633f2f86e4ff8c67d672de68ed0385a))
+
+CR-188's harm was a dropped parse-table cell for an empty alternative, which plcc-ll1 accepted as
+  LL(1). The existing regression test checks only the FOLLOW set. This one asserts the table cells
+  for S -> A B C, A -> a | e, B -> b | e, C -> c directly, with the expected cells written out so a
+  truncated FOLLOW set cannot shrink the expectation along with the table. Restoring the
+  single-symbol lookahead fails it on cell (A, c).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v2.0.4 (2026-09-16)
 
 ### Bug Fixes
