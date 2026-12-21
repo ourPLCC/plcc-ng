@@ -69,7 +69,7 @@ semantic-release job. Otherwise the stages are:
 
    | Failed stage | State it leaves | Recovery |
    |---|---|---|
-   | Semantic release | No tag, nothing published. The release commit may or may not be on `main`. | Fix the cause, then start a fresh normal release from `main` (Recovery below). **Never Re-run failed jobs** here. |
+   | Semantic release | Usually no tag; the release commit may or may not be on `main`. Nothing published. | Check for the tag (Recovery below). Missing: fix the cause, then start a fresh normal release from `main`. Present: republish dispatch. **Never Re-run failed jobs** here. |
    | Publish: build / TestPyPI / smoke test | Tagged, nothing on PyPI. | A smoke-test failure means the wheel is broken — fix forward with a new release. For transient failures, **Re-run failed jobs** or use the republish dispatch (Recovery below). |
    | Publish: PyPI upload | Tagged and on TestPyPI, not on PyPI. | Republish dispatch (Recovery below); every step is idempotent. |
    | Create GitHub Release | On PyPI, no GitHub Release. | Republish dispatch (Recovery below); the publish steps no-op. |
@@ -128,12 +128,18 @@ git fetch origin && git log -1 --oneline origin/main
 git ls-remote --tags origin vX.Y.Z
 ```
 
-Whatever they show, the recovery is the same: fix the cause, then start a
-normal release from `main` (leave `tag` empty; see below).
-semantic-release counts releasable commits from the last *tag*, not
-the last release commit, so it finds the same version. If the release
-commit is already on `main`, it makes no new commit and tags that one;
-if not, it makes the commit and tags it as usual.
+If the tag **exists**, the stage got that far before it failed: treat
+it as a failure after tagging and use the republish mode below. A
+normal release would find nothing new since that tag and publish
+nothing.
+
+If the tag is **missing**, whether or not the release commit is on
+`main`, fix the cause, then start a normal release from `main` (leave
+`tag` empty; see below). semantic-release counts releasable commits
+from the last *tag*, not the last release commit, so it finds the same
+version. If the release commit is already on `main`, it makes no new
+commit and tags that one; if not, it makes the commit and tags it as
+usual.
 
 Do not use **Re-run failed jobs** on the failed run. A re-run checks
 out the commit that started the run, not `main`'s tip. If the release
@@ -153,9 +159,9 @@ input selects one of two modes.
 
 #### Normal release (leave `tag` empty)
 
-Use this to retry a failed semantic-release stage (see above). It
-is identical to a push-triggered release: semantic-release computes the
-next version from unreleased commits; if there is something to release
+Use this to retry a semantic-release stage that failed before
+tagging (see above). It is identical to a push-triggered release:
+semantic-release computes the next version from unreleased commits; if there is something to release
 it tags, updates the CHANGELOG, builds, publishes to TestPyPI,
 smoke-tests the TestPyPI install, publishes to PyPI, and creates the
 GitHub Release. If nothing is releasable, the run ends after the
