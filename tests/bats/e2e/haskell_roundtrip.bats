@@ -80,7 +80,13 @@ _run :: Program -> String
 _run (Program n) = case lexeme n of
     "0" -> "zero: " ++ show (1 `div` (0 :: Int))
     "1" -> "one: " ++ throw (LanguageError "deliberate")
-    s   -> s
+    "2" -> error ("bad: " ++ show (1 `div` (0 :: Int)))
+    "3" -> error "boom"
+    s   -> typeOf s
+
+-- A name Main must not clash with.
+typeOf :: String -> String
+typeOf s = s
 %%%
 SPEC
     plcc-spec "$RT_DIR/rt.plcc" > "$RT_DIR/spec.json"
@@ -89,7 +95,7 @@ SPEC
     plcc-haskell-emit --output="$RT_DIR/out" < "$RT_DIR/model.json"
     plcc-haskell-build --output="$RT_DIR/out"
 
-    run bash -c "printf '5\n0\n1\n7\n' \
+    run bash -c "printf '5\n0\n1\n2\n3\n7\n' \
         | plcc-tokens '$RT_DIR/spec.json' \
         | plcc-trees --ll1='$RT_DIR/ll1.json' \
         | plcc-haskell-run --output='$RT_DIR/out'"
@@ -98,11 +104,14 @@ SPEC
     for line in "${lines[@]}"; do
         [[ "$line" == '{"kind":"ready"}' ]] || [[ "$line" != '{'* ]] || records+=("$line")
     done
-    [ "${#records[@]}" -eq 4 ]
+    [ "${#records[@]}" -eq 6 ]
     [[ "${records[0]}" == *'"kind":"result"'* && "${records[0]}" == *'"value":"5"'* ]]
     [[ "${records[1]}" == *'"kind":"runtime_error"'* ]]
     [[ "${records[1]}" == *'"type":"ArithException"'* ]]
     [[ "${records[1]}" == *'"message":"divide by zero"'* ]]
     [[ "${records[2]}" == *'"kind":"error"'* && "${records[2]}" == *'"message":"deliberate"'* ]]
-    [[ "${records[3]}" == *'"kind":"result"'* && "${records[3]}" == *'"value":"7"'* ]]
+    [[ "${records[3]}" == *'"kind":"runtime_error"'* && "${records[3]}" == *'"type":"ErrorCall"'* ]]
+    [[ "${records[4]}" == *'"kind":"runtime_error"'* && "${records[4]}" == *'"type":"ErrorCall"'* ]]
+    [[ "${records[4]}" == *'"message":"boom"'* ]]
+    [[ "${records[5]}" == *'"kind":"result"'* && "${records[5]}" == *'"value":"7"'* ]]
 }
