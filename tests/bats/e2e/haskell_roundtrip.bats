@@ -114,4 +114,11 @@ SPEC
     [[ "${records[4]}" == *'"kind":"runtime_error"'* && "${records[4]}" == *'"type":"ErrorCall"'* ]]
     [[ "${records[4]}" == *'"message":"boom"'* ]]
     [[ "${records[5]}" == *'"kind":"result"'* && "${records[5]}" == *'"value":"7"'* ]]
+
+    # A line the interpreter cannot decode ends it with status 1.
+    TREE=$(echo 5 | plcc-tokens "$RT_DIR/spec.json" | plcc-trees --ll1="$RT_DIR/ll1.json")
+    run bash -c "printf 'not json\\n%s\\n' '$TREE' | plcc-haskell-run --output='$RT_DIR/out'"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *'"kind":"specification_error"'* ]]
+    [[ "$output" != *'"kind":"result"'* ]]
 }
