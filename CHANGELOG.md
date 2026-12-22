@@ -1,6 +1,139 @@
 # CHANGELOG
 
 
+## v2.0.6 (2026-12-22)
+
+### Bug Fixes
+
+- **haskell**: End the interpreter with status 1 when input cannot be decoded
+  ([`1de72d8`](https://github.com/ourPLCC/plcc-ng/commit/1de72d80715cea5a79f1dca65e3aafaca77cce93))
+
+The other interpreters exit 1 after a load failure's specification_error; Haskell's printed the
+  record and went on reading input.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **haskell**: Keep runtime errors from clashing, crashing, or showing call stacks
+  ([`34f9e02`](https://github.com/ourPLCC/plcc-ng/commit/34f9e020142caa561f83993648d71b45a3bd700b))
+
+Main imported typeOf and displayException unqualified, so a spec defining its own typeOf no longer
+  compiled; they are now qualified. A runtime error whose message itself fails when evaluated killed
+  the interpreter; it now falls back to an empty message. An ErrorCall's message is shown without
+  the call stack into generated files.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **haskell**: Report exceptions raised while running as runtime errors
+  ([`977a098`](https://github.com/ourPLCC/plcc-ng/commit/977a098d86e4f012bc9dc609a33fd3d406f7943c))
+
+The interpreter forced only the head of _run's result inside its handlers, so an exception deeper in
+  the string escaped while the record was encoded and killed the interpreter. It now builds and
+  forces the whole record inside the handlers. A runtime error's type is the exception's own type
+  and its message the exception's text, instead of show e in both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **java**: Report exceptions raised while running as runtime errors
+  ([`bb2c20a`](https://github.com/ourPLCC/plcc-ng/commit/bb2c20ae4cc14e8a03613e60f9e64cbda0610f29))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **javascript**: Keep the text of a thrown non-Error value
+  ([`5aeb507`](https://github.com/ourPLCC/plcc-ng/commit/5aeb507c83ec4f89abf4c92b2c8d7f5008731a9c))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **javascript**: Never let reporting an exception end the session
+  ([`9fb5ef2`](https://github.com/ourPLCC/plcc-ng/commit/9fb5ef2c2f2808f8feee4ebb60d2d5c0ace20261))
+
+A thrown value whose fields JSON cannot encode (a BigInt message) or that throw when read made
+  emitRecord itself throw, killing the interpreter. Every field is now read defensively and
+  converted to a string.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **javascript**: Report exceptions raised while running as runtime errors
+  ([`a7ab041`](https://github.com/ourPLCC/plcc-ng/commit/a7ab041f14ce436852d7e0e63201db6a9d604c39))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **python**: Report exceptions raised while running as runtime errors
+  ([`004b9fc`](https://github.com/ourPLCC/plcc-ng/commit/004b9fc44edc3660fcfc42015bd161b61b2e5e0a))
+
+An exception other than LanguageError raised by the entry point used to be reported as a
+  specification error, telling the user to fix their specification and ending the plcc-rep session
+  with exit status 1. It is now reported as "Runtime error: <type>: <message>", the session
+  continues with the next input, and plcc-rep exits 0. A script that detected such failures by
+  plcc-rep's exit status will no longer see them. Stack exhaustion is a runtime error like any
+  other.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **rep**: Handle runtime_error records and continue the session
+  ([`565d938`](https://github.com/ourPLCC/plcc-ng/commit/565d9380089888f63126f9c5d1fb3ee5d01b88f6))
+
+The text for each interpreter record now comes from plcc.lang.records.interpreter_record_text, which
+  neither prints nor exits. A runtime_error prints "Runtime error: <type>: <message>" and the
+  session goes on; a label with an empty message no longer ends in ": ".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **rep**: Show non-string record fields as text instead of crashing
+  ([`109aba2`](https://github.com/ourPLCC/plcc-ng/commit/109aba22b54832a2e5e48a92a9e790664bd047aa))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Documentation
+
+- Describe runtime errors in plcc-rep and the language guides
+  ([`4cf2adb`](https://github.com/ourPLCC/plcc-ng/commit/4cf2adba18f674e2dc2b4775509d301b4d99922d))
+
+An exception other than LanguageError is now a runtime error that leaves the session running. Also
+  correct the Haskell page, which still said LanguageError could not be thrown from user modules.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **release-sop**: Correct recovery, approval, and versioning
+  ([`15a2044`](https://github.com/ourPLCC/plcc-ng/commit/15a2044bd5ca1bbc2bdf42c3a328c387d6d79eb0))
+
+When the semantic-release stage fails, start a fresh release run from main instead of re-running the
+  failed job: semantic-release pushes its release commit before the tag, and a re-run of the old
+  commit then makes a second release commit that main rejects. This is how the 2.0.5 release had to
+  be recovered.
+
+Also document the pypi environment's required reviewer and the approval step, and update the version
+  table for a post-1.0 project.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **release-sop**: Rewrap the normal-release paragraph
+  ([`11acaae`](https://github.com/ourPLCC/plcc-ng/commit/11acaae235cff78b7b5d65918ed981d3f63e6f0f))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **release-sop**: Send a semantic-release failure with a tag to republish
+  ([`7487058`](https://github.com/ourPLCC/plcc-ng/commit/7487058717a24416c944b73008885f29b287a781))
+
+A normal release run after the tag exists finds nothing new since it and publishes nothing, so the
+  fresh-run recovery applies only when the tag is missing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Design for plcc-rep runtime errors
+  ([`8f0dd11`](https://github.com/ourPLCC/plcc-ng/commit/8f0dd11781f9d6d94a04b26f7086b006741cbdd4))
+
+An exception other than LanguageError raised while a program runs becomes a runtime_error record,
+  and the plcc-rep session continues. Specification errors narrow to load failures and a non-string
+  return.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+- **specs**: Say a Haskell load failure now ends the interpreter
+  ([`82f42d5`](https://github.com/ourPLCC/plcc-ng/commit/82f42d5256bbc767e519460a3ee69ef6633aa9b5))
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v2.0.5 (2026-12-21)
 
 ### Bug Fixes
