@@ -42,5 +42,7 @@ rl.on('line', (line) => {
 });
 
 function emitRecord(kind, e) {
-    console.log(JSON.stringify({ kind, type: e?.constructor?.name ?? '', message: e?.message ?? '' }));
+    // A thrown non-object (`throw "unbound variable x"`) is its own message.
+    const message = (typeof e === 'object' && e !== null) ? (e.message ?? '') : String(e);
+    console.log(JSON.stringify({ kind, type: e?.constructor?.name ?? '', message }));
 }

@@ -442,3 +442,11 @@ def test_emit_generated_main_undeserializable_input_is_specification_error(tmp_p
     records, returncode = _run_program_body(tmp_path, monkeypatch, body, [unregistered_rule])
     assert records[0]['kind'] == 'specification_error'
     assert returncode != 0
+
+
+def test_emit_generated_main_thrown_string_keeps_its_text(tmp_path, monkeypatch):
+    body = "_run() {\n    throw 'unbound variable x';\n}"
+    records, returncode = _run_program_body(tmp_path, monkeypatch, body, [_arith_tree_json('1')])
+    assert records[0]['kind'] == 'runtime_error'
+    assert records[0]['message'] == 'unbound variable x'
+    assert returncode == 0
