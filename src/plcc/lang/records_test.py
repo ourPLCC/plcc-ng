@@ -52,3 +52,8 @@ def test_specification_error_empty_message_has_no_separator():
 def test_unknown_kind_raises():
     with pytest.raises(ValueError):
         interpreter_record_text({"kind": "nope"})
+
+
+def test_runtime_error_non_string_fields_are_shown_as_text():
+    record = {"kind": "runtime_error", "type": "Error", "message": 42}
+    assert interpreter_record_text(record) == "Runtime error: Error: 42"

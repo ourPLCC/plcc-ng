@@ -10,9 +10,9 @@ _SPECIFICATION_ADVICE = "Fix the errors in your specification and re-run."
 def _label(prefix, record):
     parts = [prefix]
     for field in ('type', 'message'):
-        value = record.get(field, '')
-        if value:
-            parts.append(value)
+        value = record.get(field)
+        if value is not None and value != '':
+            parts.append(str(value))
     return ': '.join(parts)
 
 
