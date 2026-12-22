@@ -142,7 +142,7 @@ class DivisionByZeroError(LanguageError): pass
 raise DivisionByZeroError("division by zero")
 ```
 
-Any other exception (not `LanguageError` or a subclass) is treated as a specification error — `plcc-rep` prints the error and exits.
+Any other exception (not `LanguageError` or a subclass) is reported as a runtime error: `plcc-rep` prints `Runtime error: <type>: <message>` and gives a fresh prompt; the session continues. Recursion deeper than the runtime allows is one such exception: `RecursionError`, which CPython raises after about 1000 frames by default.
 
 ## Referencing other generated classes
 
