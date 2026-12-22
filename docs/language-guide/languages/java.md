@@ -170,7 +170,7 @@ public int eval() {
 }
 ```
 
-Any other exception (not `LanguageError` or a subclass) is treated as a specification error — `plcc-rep` prints the error and exits.
+Any other exception (not `LanguageError` or a subclass) is reported as a runtime error: `plcc-rep` prints `Runtime error: <type>: <message>` and gives a fresh prompt; the session continues. Recursion deeper than the JVM stack allows is one such exception: `StackOverflowError`.
 
 ## Referencing other generated classes
 

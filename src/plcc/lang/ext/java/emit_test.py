@@ -278,6 +278,7 @@ def test_emit_main_java_catches_language_error_separately(tmp_path, monkeypatch)
     main_java = (tmp_path / 'Main.java').read_text()
     assert 'LanguageError' in main_java
     assert 'specification_error' in main_java
+    assert 'runtime_error' in main_java
 
 
 def test_emit_main_java_contains_ready_signal(tmp_path, monkeypatch):

@@ -79,6 +79,14 @@ custom name from `entry_point`):
   reflection returning `null`), the driver raises a `specification_error`.
   It must never let a wrong-typed value flow into the `value` field
   silently.
+- If it raises the extension's `LanguageError`, the driver writes
+  `{"kind": "error", "type": "<type>", "message": "<message>"}`. If it
+  raises any other exception, stack exhaustion included, the driver writes
+  `{"kind": "runtime_error", "type": "<type>", "message": "<message>"}`,
+  with `message` set to `""` when the exception has none. Either way, the
+  driver goes on reading input. A driver that writes a
+  `specification_error` for these exceptions still works with `plcc-rep`,
+  but `plcc-rep` then ends the session at the first one.
 - The entry-point implementation itself must never write to stdout. Doing
   so bypasses the JSON envelope entirely. `plcc-rep` echoes unparseable
   lines as-is, so the stray text surfaces in every verbose format — and

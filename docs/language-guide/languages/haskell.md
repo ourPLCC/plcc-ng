@@ -139,9 +139,15 @@ If you do not define `_run`, the default `_run = show` is injected, which return
 
 `LanguageError` is the intended mechanism for signaling a deliberate error in the defined language from Haskell semantics code. When thrown, `plcc-rep` prints the message and gives a fresh prompt; the session continues.
 
-`LanguageError` is currently not accessible from user-authored module files — it is defined in the generated `Main.hs`, which user modules cannot import. Support for throwing `LanguageError` from semantics code is tracked in issues 131 and 132.
+Every generated module imports `LanguageError` and `throw`, so semantics code can throw it directly:
 
-In the meantime, note that Haskell's built-in `error "message"` throws `ErrorCall`, which is treated as a **specification error** (not a language error) — `plcc-rep` will exit.
+```haskell
+eval (Div a b) = case eval b of
+    0 -> throw (LanguageError "division by zero")
+    d -> eval a `div` d
+```
+
+Any other exception — including the `ErrorCall` thrown by Haskell's built-in `error "message"` — is reported as a runtime error: `plcc-rep` prints `Runtime error: <type>: <message>` and gives a fresh prompt; the session continues.
 
 ## Referencing other generated modules
 

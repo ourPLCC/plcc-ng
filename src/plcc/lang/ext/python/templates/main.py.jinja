@@ -11,6 +11,10 @@ from runtime.registry import Registry
 registry = Registry()
 registry.register({% for cls in classes if not cls.abstract %}{{ cls.name }}{% if not loop.last %}, {% endif %}{% endfor %})
 
+def _emit_record(kind, type_name, message):
+    print(json.dumps({"kind": kind, "type": type_name, "message": message}), flush=True)
+
+
 print(json.dumps({"kind": "ready"}), flush=True)
 
 try:
@@ -20,15 +24,22 @@ try:
             continue
         try:
             tree = registry.deserialize(json.loads(line))
-            result = tree.{{ entry_point }}()
-            if not isinstance(result, str):
-                raise TypeError(f"{{ entry_point }}() must return a string, got {type(result).__name__}")
-            print(json.dumps({"kind": "result", "value": result}), flush=True)
-        except LanguageError as e:
-            print(json.dumps({"kind": "error", "type": type(e).__name__, "message": str(e)}), flush=True)
         except Exception as e:
-            print(json.dumps({"kind": "specification_error", "type": type(e).__name__, "message": str(e)}), flush=True)
+            _emit_record("specification_error", type(e).__name__, str(e))
             sys.exit(1)
+        try:
+            result = tree.{{ entry_point }}()
+        except LanguageError as e:
+            _emit_record("error", type(e).__name__, str(e))
+            continue
+        except Exception as e:
+            _emit_record("runtime_error", type(e).__name__, str(e))
+            continue
+        if not isinstance(result, str):
+            _emit_record("specification_error", "TypeError",
+                         f"{{ entry_point }}() must return a string, got {type(result).__name__}")
+            sys.exit(1)
+        print(json.dumps({"kind": "result", "value": result}), flush=True)
 except KeyboardInterrupt:
     print("User interrupted execution by ^C.", flush=True)
     sys.exit(130)

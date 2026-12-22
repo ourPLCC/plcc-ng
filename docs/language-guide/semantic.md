@@ -62,7 +62,7 @@ Signatures differ by target language — see your language's page below.
 
 When your semantics code needs to report a deliberate error — a type mismatch, a precondition violation, or any condition your language treats as an error — raise a `LanguageError`. `plcc-rep` prints the message and gives a fresh prompt; the session continues.
 
-Raising any other exception is treated as a bug in your specification. `plcc-rep` prints a specification error and exits.
+Raising any other exception is reported as a runtime error. `plcc-rep` prints `Runtime error: <type>: <message>`, naming the exception, and gives a fresh prompt; the session continues. That covers both a bug in your semantics code and a program that asks for something the target runtime refuses, such as a bad argument to a built-in function or recursion deeper than the runtime allows.
 
 Each language provides `LanguageError` as part of its generated runtime. See your language's page for the exact syntax.
 

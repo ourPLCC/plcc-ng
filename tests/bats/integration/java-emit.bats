@@ -77,6 +77,60 @@ SPEC
     [ "$status" -ne 0 ]
 }
 
+build_java_with_run_body() {
+    # $1: directory; $2: Java members for Program, including _run()
+    mkdir -p "$1"
+    {
+        printf '%s\n' "token NUM '\\d+'" "skip SPACE '\\s+'" '%' '<Program> ::= <NUM:num>' '%' 'Java' 'Program' '%%%'
+        printf '%s\n' "$2"
+        printf '%s\n' '%%%'
+    } > "$1/spec.plcc"
+    plcc-spec "$1/spec.plcc" | plcc-model | plcc-java-emit --output="$1/out"
+    plcc-java-build --output="$1/out"
+}
+
+tree_for() {
+    printf '{"kind":"tree","rule":"Program","children":[["num",{"kind":"token","name":"NUM","lexeme":"%s"}]]}\n' "$1"
+}
+
+@test "run reports runtime_error and continues" {
+    DIR="${BATS_TEST_TMPDIR}/rt"
+    build_java_with_run_body "${DIR}" '
+    public String _run() {
+        if (num.lexeme.equals("1")) {
+            return new String(Character.toChars(-5));
+        }
+        return num.lexeme;
+    }'
+    run bash -c "{ $(declare -f tree_for); tree_for 1; tree_for 99; } | plcc-java-run --output='${DIR}/out'"
+    [ "$status" -eq 0 ]
+    [[ "${lines[1]}" == *'"runtime_error"'* ]]
+    [[ "${lines[1]}" == *'IllegalArgumentException'* ]]
+    [[ "${lines[2]}" == *'"result"'* ]]
+    [[ "${lines[2]}" == *'99'* ]]
+}
+
+@test "run reports stack overflow as runtime_error and continues" {
+    DIR="${BATS_TEST_TMPDIR}/so"
+    build_java_with_run_body "${DIR}" '
+    public String _run() {
+        if (num.lexeme.equals("1")) {
+            return String.valueOf(depth(100000));
+        }
+        return num.lexeme;
+    }
+
+    private int depth(int n) {
+        return n == 0 ? 0 : 1 + depth(n - 1);
+    }'
+    run bash -c "{ $(declare -f tree_for); tree_for 1; tree_for 99; } | plcc-java-run --output='${DIR}/out'"
+    [ "$status" -eq 0 ]
+    [[ "${lines[1]}" == *'"runtime_error"'* ]]
+    [[ "${lines[1]}" == *'StackOverflowError'* ]]
+    [[ "${lines[2]}" == *'"result"'* ]]
+    [[ "${lines[2]}" == *'99'* ]]
+}
+
 @test "full pipeline: plcc-tokens | plcc-trees | plcc-java-run" {
     SPEC_JSON="${BATS_TEST_TMPDIR}/spec.json"
     LL1_JSON="${BATS_TEST_TMPDIR}/ll1.json"

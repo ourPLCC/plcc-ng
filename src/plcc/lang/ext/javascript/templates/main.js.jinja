@@ -20,19 +20,40 @@ const rl = readline.createInterface({ input: process.stdin });
 rl.on('line', (line) => {
     line = line.trim();
     if (!line) return;
+    let tree;
     try {
-        const tree = deserialize(JSON.parse(line), registry);
-        const result = tree.{{ entry_point }}();
-        if (typeof result !== 'string') {
-            throw new Error(`{{ entry_point }}() must return a string, got ${typeof result}`);
-        }
-        console.log(JSON.stringify({ kind: 'result', value: result }));
+        tree = deserialize(JSON.parse(line), registry);
     } catch (e) {
-        if (e instanceof LanguageError) {
-            console.log(JSON.stringify({ kind: 'error', type: e.constructor.name, message: e.message ?? '' }));
-        } else {
-            console.log(JSON.stringify({ kind: 'specification_error', type: e.constructor.name, message: e.message ?? '' }));
-            process.exit(1);
-        }
+        emitRecord('specification_error', e);
+        process.exit(1);
     }
+    let result;
+    try {
+        result = tree.{{ entry_point }}();
+    } catch (e) {
+        emitRecord(e instanceof LanguageError ? 'error' : 'runtime_error', e);
+        return;
+    }
+    if (typeof result !== 'string') {
+        emitRecord('specification_error', new Error(`{{ entry_point }}() must return a string, got ${typeof result}`));
+        process.exit(1);
+    }
+    console.log(JSON.stringify({ kind: 'result', value: result }));
 });
+
+function emitRecord(kind, e) {
+    // A thrown non-object (`throw "unbound variable x"`) is its own message.
+    const message = textOf(() => (typeof e === 'object' && e !== null) ? e.message : e);
+    console.log(JSON.stringify({ kind, type: textOf(() => e?.constructor?.name), message }));
+}
+
+// Reporting an exception must never throw: any value becomes a string, and
+// a field that cannot be read or converted becomes ''.
+function textOf(read) {
+    try {
+        const value = read();
+        return value == null ? '' : String(value);
+    } catch {
+        return '';
+    }
+}

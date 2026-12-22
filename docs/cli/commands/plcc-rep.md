@@ -64,7 +64,7 @@ Specification error: interpreter failed to start.
 Fix the errors in your specification and re-run.
 ```
 
-During a session, `plcc-rep` distinguishes between two categories:
+During a session, `plcc-rep` distinguishes between three categories:
 
 **Language behavior** — the defined language working as designed. `plcc-rep` reports the outcome and gives you a fresh prompt:
 
@@ -72,6 +72,12 @@ During a session, `plcc-rep` distinguishes between two categories:
 - The parser found input that does not match any rule (syntax error).
 - Your semantics code raised a `LanguageError` (semantic rejection — e.g., a type error or division by zero your language author chose to handle explicitly).
 
-**Specification errors** — a flaw in the language specification itself. Your semantics code threw an unexpected exception (not a `LanguageError`). `plcc-rep` prints the error type and message, then exits. Fix the problem in your spec and re-run.
+**Runtime errors** — your semantics code raised some other exception while running a program: for example, a built-in function given a bad argument, or recursion deeper than the target runtime allows. `plcc-rep` prints the exception's type and message and gives you a fresh prompt:
+
+```text
+Runtime error: ValueError: chr() arg not in range(0x110000)
+```
+
+**Specification errors** — a flaw in the language specification itself: the interpreter could not load the parsed input, or `_run()` returned something other than a string. `plcc-rep` prints the error type and message, then exits. Fix the problem in your spec and re-run.
 
 See your language's page for how to raise a `LanguageError` from semantics code.

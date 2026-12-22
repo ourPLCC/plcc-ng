@@ -13,6 +13,7 @@ from .rep import RepHandler
 from ._test_helpers import (
     _proc, _tree_record, _error_record, _error_record_with_source,
     _eof_error_record, _ready_record, _specification_error_record,
+    _runtime_error_record,
 )
 
 
@@ -347,6 +348,22 @@ def test_render_record_specification_error_prints_spec_error_message(capsys):
     assert "Fix the errors" in combined
 
 
+def test_render_record_runtime_error_prints_label_and_continues(capsys):
+    record = {"kind": "runtime_error", "type": "ValueError",
+              "message": "chr() arg not in range(0x110000)"}
+    _rep_module._render_record(record, "text")
+    out, _ = capsys.readouterr()
+    assert "Runtime error: ValueError: chr() arg not in range(0x110000)" in out
+    assert "Fix the errors" not in out
+
+
+def test_render_record_runtime_error_json_format_prints_record(capsys):
+    record = {"kind": "runtime_error", "type": "ValueError", "message": "boom"}
+    _rep_module._render_record(record, "json")
+    out, _ = capsys.readouterr()
+    assert _json.loads(out.strip()) == record
+
+
 def test_render_record_unknown_kind_prints_plccng_error(capsys):
     record = {"kind": "unexpected_kind", "type": "X", "message": "oops"}
     with pytest.raises(SystemExit) as exc_info:
@@ -397,6 +414,16 @@ def test_feed_exits_on_specification_error_from_interpreter(monkeypatch, handler
     with pytest.raises(SystemExit) as exc_info:
         h.feed(b"42\n", "-")
     assert exc_info.value.code != 0
+
+
+def test_feed_continues_after_runtime_error_from_interpreter(monkeypatch, handler, capsys):
+    h, interp = handler
+    interp.stdout = io.BytesIO(_runtime_error_record())
+    procs = iter([_proc(), _proc(stdout=_tree_record())])
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: next(procs))
+    h.feed(b"42\n", "-")
+    out, _ = capsys.readouterr()
+    assert "Runtime error: ValueError" in out
 
 
 def _setup_rep_main(monkeypatch, tmp_path):

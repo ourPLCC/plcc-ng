@@ -158,7 +158,7 @@ class DivisionByZeroError extends LanguageError {}
 throw new DivisionByZeroError("division by zero");
 ```
 
-Any other exception (not `LanguageError` or a subclass) is treated as a specification error — `plcc-rep` prints the error and exits.
+Any other exception (not `LanguageError` or a subclass) is reported as a runtime error: `plcc-rep` prints `Runtime error: <type>: <message>` and gives a fresh prompt; the session continues. Recursion deeper than Node.js allows is one such exception: a `RangeError` with the message `Maximum call stack size exceeded`.
 
 ## Referencing other generated classes
 

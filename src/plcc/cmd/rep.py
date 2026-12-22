@@ -12,6 +12,7 @@ from plcc.version import get_version
 from plcc.build import OUTPUT_DIR
 from plcc.build.spec import read_spec
 from plcc.cmd.spec import SPEC_OPTION, validate_spec_flag, spec_flag_for_child
+from plcc.lang.records import interpreter_record_text
 from .pipeline import TreePipeline, print_parse_error, split_committed
 from .output import print_banner, print_user_error
 from .source_runner import SourceRunner
@@ -207,20 +208,17 @@ def _render_record(record, verbose_format):
         print(json.dumps(record))
         return
     kind = record.get('kind')
-    if kind == 'result':
-        value = record.get('value')
-        if value is not None:
-            print(value)
-    elif kind == 'error':
-        print(record.get('message', ''))
-    elif kind == 'specification_error':
-        msg = record.get('message', '')
-        type_ = record.get('type', '')
-        label = f"Specification error: {type_}: {msg}" if type_ else f"Specification error: {msg}"
-        print_user_error(label)
-        print_user_error("Fix the errors in your specification and re-run.")
-        sys.exit(1)
-    else:
+    try:
+        text = interpreter_record_text(record)
+    except ValueError:
         print_user_error(f"plcc-ng error: unexpected record kind '{kind}': {record}")
         print_user_error("Please report this at https://github.com/ourPLCC/plcc-ng/issues.")
+        sys.exit(1)
+    if text is None:
+        return
+    if kind == 'result':
+        print(text)
+    else:
+        print_user_error(text)
+    if kind == 'specification_error':
         sys.exit(1)

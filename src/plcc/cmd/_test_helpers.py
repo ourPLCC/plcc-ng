@@ -86,3 +86,7 @@ def _ready_record():
 
 def _specification_error_record(msg="stack underflow", type_="ValueError"):
     return json.dumps({"kind": "specification_error", "type": type_, "message": msg}).encode() + b"\n"
+
+
+def _runtime_error_record(msg="chr() arg not in range(0x110000)", type_="ValueError"):
+    return json.dumps({"kind": "runtime_error", "type": type_, "message": msg}).encode() + b"\n"

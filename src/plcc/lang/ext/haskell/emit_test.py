@@ -366,6 +366,20 @@ def test_write_main_contains_specification_error(tmp_path):
     assert 'specification_error' in main_hs
 
 
+def test_write_main_contains_runtime_error(tmp_path):
+    from .emit import _write_main
+    _write_main("Program", {}, tmp_path)
+    main_hs = (tmp_path / 'Main.hs').read_text()
+    assert 'runtime_error' in main_hs
+
+
+def test_write_main_runtime_error_type_is_not_show_e(tmp_path):
+    from .emit import _write_main
+    _write_main("Program", {}, tmp_path)
+    main_hs = (tmp_path / 'Main.hs').read_text()
+    assert '"type" .= show e' not in main_hs
+
+
 def test_emit_rejects_field_name_colliding_with_reserved_word(tmp_path, monkeypatch, capsys):
     model = _minimal_model()
     model['classes'][0]['fields'] = [{"name": "type", "type": "Token", "is_list": False}]
