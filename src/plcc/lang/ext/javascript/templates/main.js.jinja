@@ -43,6 +43,17 @@ rl.on('line', (line) => {
 
 function emitRecord(kind, e) {
     // A thrown non-object (`throw "unbound variable x"`) is its own message.
-    const message = (typeof e === 'object' && e !== null) ? (e.message ?? '') : String(e);
-    console.log(JSON.stringify({ kind, type: e?.constructor?.name ?? '', message }));
+    const message = textOf(() => (typeof e === 'object' && e !== null) ? e.message : e);
+    console.log(JSON.stringify({ kind, type: textOf(() => e?.constructor?.name), message }));
+}
+
+// Reporting an exception must never throw: any value becomes a string, and
+// a field that cannot be read or converted becomes ''.
+function textOf(read) {
+    try {
+        const value = read();
+        return value == null ? '' : String(value);
+    } catch {
+        return '';
+    }
 }

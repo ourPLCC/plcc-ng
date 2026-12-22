@@ -450,3 +450,24 @@ def test_emit_generated_main_thrown_string_keeps_its_text(tmp_path, monkeypatch)
     assert records[0]['kind'] == 'runtime_error'
     assert records[0]['message'] == 'unbound variable x'
     assert returncode == 0
+
+
+def test_emit_generated_main_unserializable_exception_fields_still_report(tmp_path, monkeypatch):
+    body = (
+        "_run() {\n"
+        "    if (this.expr.term.num.lexeme === '1') throw { message: 1n };\n"
+        "    if (this.expr.term.num.lexeme === '2') {\n"
+        "        throw { get message() { throw new Error('no message'); } };\n"
+        "    }\n"
+        "    return String(this.expr.eval());\n"
+        "}"
+    )
+    records, returncode = _run_program_body(
+        tmp_path, monkeypatch, body,
+        [_arith_tree_json('1'), _arith_tree_json('2'), _arith_tree_json('3')])
+    assert records == [
+        {"kind": "runtime_error", "type": "Object", "message": "1"},
+        {"kind": "runtime_error", "type": "Object", "message": ""},
+        {"kind": "result", "value": "3"},
+    ]
+    assert returncode == 0
