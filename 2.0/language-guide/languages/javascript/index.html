@@ -2709,7 +2709,7 @@ module.exports = { MathHelper };
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">DivisionByZeroError</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="nx">LanguageError</span><span class="w"> </span><span class="p">{}</span>
 <span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">DivisionByZeroError</span><span class="p">(</span><span class="s2">&quot;division by zero&quot;</span><span class="p">);</span>
 </code></pre></div>
-<p>Any other exception (not <code>LanguageError</code> or a subclass) is treated as a specification error — <code>plcc-rep</code> prints the error and exits.</p>
+<p>Any other exception (not <code>LanguageError</code> or a subclass) is reported as a runtime error: <code>plcc-rep</code> prints <code>Runtime error: &lt;type&gt;: &lt;message&gt;</code> and gives a fresh prompt; the session continues. Recursion deeper than Node.js allows is one such exception: a <code>RangeError</code> with the message <code>Maximum call stack size exceeded</code>.</p>
 <h2 id="referencing-other-generated-classes">Referencing other generated classes</h2>
 <p>Generated files use CommonJS modules. To use a sibling generated class from semantic code, require it with an <code>import</code> fragment:</p>
 <div class="highlight"><pre><span></span><code>MyClass:import

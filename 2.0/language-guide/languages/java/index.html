@@ -2723,7 +2723,7 @@ public int eval() {
 <span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DivisionByZeroError</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Any other exception (not <code>LanguageError</code> or a subclass) is treated as a specification error — <code>plcc-rep</code> prints the error and exits.</p>
+<p>Any other exception (not <code>LanguageError</code> or a subclass) is reported as a runtime error: <code>plcc-rep</code> prints <code>Runtime error: &lt;type&gt;: &lt;message&gt;</code> and gives a fresh prompt; the session continues. Recursion deeper than the JVM stack allows is one such exception: <code>StackOverflowError</code>.</p>
 <h2 id="referencing-other-generated-classes">Referencing other generated classes</h2>
 <p>All generated <code>.java</code> files are compiled together in the same package. You can reference any sibling class by name directly — no import needed.</p>
 <h2 id="generated-output">Generated output</h2>

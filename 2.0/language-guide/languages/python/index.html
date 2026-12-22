@@ -2699,7 +2699,7 @@ def eval(self):
 <div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DivisionByZeroError</span><span class="p">(</span><span class="n">LanguageError</span><span class="p">):</span> <span class="k">pass</span>
 <span class="k">raise</span> <span class="n">DivisionByZeroError</span><span class="p">(</span><span class="s2">&quot;division by zero&quot;</span><span class="p">)</span>
 </code></pre></div>
-<p>Any other exception (not <code>LanguageError</code> or a subclass) is treated as a specification error — <code>plcc-rep</code> prints the error and exits.</p>
+<p>Any other exception (not <code>LanguageError</code> or a subclass) is reported as a runtime error: <code>plcc-rep</code> prints <code>Runtime error: &lt;type&gt;: &lt;message&gt;</code> and gives a fresh prompt; the session continues. Recursion deeper than the runtime allows is one such exception: <code>RecursionError</code>, which CPython raises after about 1000 frames by default.</p>
 <h2 id="referencing-other-generated-classes">Referencing other generated classes</h2>
 <p>Generated <code>.py</code> files are separate modules. To use a sibling class, import it with an <code>import</code> fragment:</p>
 <div class="highlight"><pre><span></span><code>MyClass:import

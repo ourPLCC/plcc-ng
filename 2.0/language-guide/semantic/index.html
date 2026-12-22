@@ -2489,7 +2489,7 @@ the stream.</p>
 <p>Signatures differ by target language — see your language's page below.</p>
 <h2 id="signaling-errors-from-semantics">Signaling errors from semantics</h2>
 <p>When your semantics code needs to report a deliberate error — a type mismatch, a precondition violation, or any condition your language treats as an error — raise a <code>LanguageError</code>. <code>plcc-rep</code> prints the message and gives a fresh prompt; the session continues.</p>
-<p>Raising any other exception is treated as a bug in your specification. <code>plcc-rep</code> prints a specification error and exits.</p>
+<p>Raising any other exception is reported as a runtime error. <code>plcc-rep</code> prints <code>Runtime error: &lt;type&gt;: &lt;message&gt;</code>, naming the exception, and gives a fresh prompt; the session continues. That covers both a bug in your semantics code and a program that asks for something the target runtime refuses, such as a bad argument to a built-in function or recursion deeper than the runtime allows.</p>
 <p>Each language provides <code>LanguageError</code> as part of its generated runtime. See your language's page for the exact syntax.</p>
 <h2 id="hooks">Hooks</h2>
 <p>Hooks inject code at specific locations within a generated class file.
