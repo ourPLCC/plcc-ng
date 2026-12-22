@@ -132,7 +132,7 @@ decides the record:
 
 | step | what fails | record | interpreter |
 | --- | --- | --- | --- |
-| 1. load | the input line cannot be deserialized into a tree | `specification_error` | exits 1 (unchanged) |
+| 1. load | the input line cannot be deserialized into a tree | `specification_error` | exits 1 (unchanged, except new on Haskell) |
 | 2. run | the entry point raises a `LanguageError` | `error` | continues (unchanged) |
 | 2. run | the entry point raises anything else, stack exhaustion included | `runtime_error` | continues |
 | 3. check | the entry point returned something other than a string | `specification_error` | exits 1 (unchanged) |
@@ -154,8 +154,9 @@ in each is to give step 2 its own handler.
   entry point becomes a `runtime_error`, `RangeError` included.
 - **Haskell** (`emit.py`): an exception caught while evaluating the entry
   point becomes a `runtime_error`; a JSON decoding failure stays
-  `specification_error`. Two existing defects in this path get fixed
-  because the goals depend on them:
+  `specification_error`, and now also ends the interpreter with status 1,
+  as on the other targets (it used to continue). Two existing defects in
+  this path get fixed because the goals depend on them:
   - `evaluate` forces the result only to its outermost constructor, so an
     exception deeper inside the returned string escapes the handler, is
     thrown while the record is encoded, and kills the interpreter. Step 2
