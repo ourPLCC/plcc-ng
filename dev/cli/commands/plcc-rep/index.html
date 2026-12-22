@@ -2547,14 +2547,17 @@ so far is a valid prefix.</p>
 <div class="highlight"><pre><span></span><code>Specification error: interpreter failed to start.
 Fix the errors in your specification and re-run.
 </code></pre></div>
-<p>During a session, <code>plcc-rep</code> distinguishes between two categories:</p>
+<p>During a session, <code>plcc-rep</code> distinguishes between three categories:</p>
 <p><strong>Language behavior</strong> — the defined language working as designed. <code>plcc-rep</code> reports the outcome and gives you a fresh prompt:</p>
 <ul>
 <li>The scanner did not recognize the input (lexical error).</li>
 <li>The parser found input that does not match any rule (syntax error).</li>
 <li>Your semantics code raised a <code>LanguageError</code> (semantic rejection — e.g., a type error or division by zero your language author chose to handle explicitly).</li>
 </ul>
-<p><strong>Specification errors</strong> — a flaw in the language specification itself. Your semantics code threw an unexpected exception (not a <code>LanguageError</code>). <code>plcc-rep</code> prints the error type and message, then exits. Fix the problem in your spec and re-run.</p>
+<p><strong>Runtime errors</strong> — your semantics code raised some other exception while running a program: for example, a built-in function given a bad argument, or recursion deeper than the target runtime allows. <code>plcc-rep</code> prints the exception's type and message and gives you a fresh prompt:</p>
+<div class="highlight"><pre><span></span><code>Runtime error: ValueError: chr() arg not in range(0x110000)
+</code></pre></div>
+<p><strong>Specification errors</strong> — a flaw in the language specification itself: the interpreter could not load the parsed input, or <code>_run()</code> returned something other than a string. <code>plcc-rep</code> prints the error type and message, then exits. Fix the problem in your spec and re-run.</p>
 <p>See your language's page for how to raise a <code>LanguageError</code> from semantics code.</p>
 
 
