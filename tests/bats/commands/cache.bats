@@ -134,3 +134,42 @@ teardown() {
     [[ "$output" == "fallback-output" ]]
     [ ! -f "${CACHE_FILE}" ]
 }
+
+# A runner passes run_cached a function that runs several steps in turn, and
+# relies on `set -e` to stop at the first that fails.
+STEPS='steps() { echo first; false; echo after-failure; }'
+
+@test "cache miss: a failing step stops a multi-step command and fails the run" {
+    run bash -c "set -euo pipefail; source '${CACHE_HELPER}'; ${STEPS}; run_cached '${CACHE_FILE}' steps 2>/dev/null"
+    [ "$status" -ne 0 ]
+    [[ "$output" == "first" ]]
+}
+
+@test "cache hit: a replayed run whose step failed also fails" {
+    bash -c "set -euo pipefail; source '${CACHE_HELPER}'; ${STEPS}; run_cached '${CACHE_FILE}' steps 2>/dev/null" || true
+    run bash -c "set -euo pipefail; source '${CACHE_HELPER}'; ${STEPS}; run_cached '${CACHE_FILE}' steps 2>&1"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"[cache hit] units"* ]]
+}
+
+@test "PLCC_NO_TEST_CACHE=1: a failing step stops a multi-step command and fails the run" {
+    run bash -c "export PLCC_NO_TEST_CACHE=1; source '${CACHE_HELPER}'; ${STEPS}; run_cached '${CACHE_FILE}' steps 2>/dev/null"
+    [ "$status" -ne 0 ]
+    [[ "$output" == "first" ]]
+}
+
+@test "fallback: a failing step stops a multi-step command and fails the run" {
+    local fake_bin
+    fake_bin="${BATS_TEST_TMPDIR}/fake-bin"
+    mkdir -p "${fake_bin}"
+    printf '#!/usr/bin/env bash\nexit 1\n' > "${fake_bin}/git"
+    chmod +x "${fake_bin}/git"
+    run bash -c "
+        export PATH='${fake_bin}':\"${PATH}\"
+        source '${CACHE_HELPER}'
+        ${STEPS}
+        run_cached '${CACHE_FILE}' steps 2>/dev/null
+    "
+    [ "$status" -ne 0 ]
+    [[ "$output" == "first" ]]
+}
