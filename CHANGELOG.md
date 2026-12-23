@@ -1,6 +1,26 @@
 # CHANGELOG
 
 
+## v2.0.7 (2026-12-23)
+
+### Bug Fixes
+
+- **test**: Fail a runner when any tier fails, cached or not
+  ([`98f571a`](https://github.com/ourPLCC/plcc-ng/commit/98f571ad00f424b0536577dd1f011fa2fda70814))
+
+run_cached ran its command on the left of `||`, where bash ignores `set -e`. A runner whose command
+  is a function of several tiers, such as functional.bash or all.bash, went on past a failed tier,
+  exited with the last tier's status, and cached that status, so a later replay also reported
+  success.
+
+run_cached now runs the command with `set -e` in a subshell of its own, and reads its status from
+  PIPESTATUS instead of through `||`.
+
+Refs CR-1044
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v2.0.6 (2026-12-22)
 
 ### Bug Fixes
