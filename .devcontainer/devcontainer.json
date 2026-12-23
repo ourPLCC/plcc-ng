@@ -25,7 +25,7 @@
 		"GIT_CONFIG_KEY_1": "safe.directory",
 		"GIT_CONFIG_VALUE_1": "/workspaces/change-requests",
 		"GIT_CONFIG_KEY_2": "safe.directory",
-		"GIT_CONFIG_VALUE_2": "/workspaces/plcc-ng",
+		"GIT_CONFIG_VALUE_2": "${containerWorkspaceFolder}",
 		"GIT_CONFIG_KEY_3": "credential.https://github.com.helper",
 		"GIT_CONFIG_VALUE_3": "",
 		"GIT_CONFIG_KEY_4": "credential.https://github.com.helper",
