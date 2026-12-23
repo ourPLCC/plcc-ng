@@ -4,7 +4,6 @@ import os
 import signal
 import subprocess
 import sys
-import time
 
 import pytest
 from docopt import DocoptExit
@@ -184,7 +183,12 @@ def test_emit_generated_main_exits_130_on_sigint(tmp_path, monkeypatch):
         stderr=subprocess.PIPE,
         env=env,
     )
-    time.sleep(0.1)  # ensure subprocess has entered the stdin loop
+    # main.py prints its ready record before it can handle SIGINT, so wait for
+    # the reply to a line of input: only the stdin loop can have sent that.
+    proc.stdin.write(_arith_tree_json('3').encode() + b'\n')
+    proc.stdin.flush()
+    assert json.loads(proc.stdout.readline()) == {"kind": "ready"}
+    assert json.loads(proc.stdout.readline()) == {"kind": "result", "value": "3"}
     proc.send_signal(signal.SIGINT)
     try:
         stdout, stderr = proc.communicate(timeout=5)
