@@ -91,7 +91,7 @@ Fragments inject code at specific locations in the generated `.hs` file. Use `Mo
 
 `body` is the default when no kind is given (plain `ModuleName` with no colon).
 
-Haskell has no `init` or `class` hook — there is no constructor body to inject into, and no class declaration line.
+Haskell has no `init` or `class` hook — there is no constructor body to inject into, and no class declaration line. Using either is an error.
 
 **Fragment class names must be module names** — the abstract rule name (`Op`) or a lone concrete name (`Prog`), never a concrete alternative name (`AddOp`, `SubOp`). Using a concrete alternative name produces a fatal error:
 
@@ -208,7 +208,7 @@ Unlike Python and JavaScript, a build step is required before running.
 
 - Requires GHC 9.4 or later and cabal 3.0 or later on `PATH`.
 - Fragment class names must be module names (abstract rules or lone concretes) — using a concrete alternative name is a fatal error.
-- No `init` or `class` fragment hooks.
+- No `init` or `class` fragment hooks; using either is an error.
 - Generated files are overwritten on every emit run — do not edit them directly.
 - One module per abstract rule: all concrete alternatives share the abstract rule's `.hs` file.
 - A field name that becomes a Haskell reserved word (e.g. `type`, `data`, `where`) is rejected by `plcc-haskell-emit` — rename the capture. See [Reserved words](../syntactic.md#reserved-words) for details.

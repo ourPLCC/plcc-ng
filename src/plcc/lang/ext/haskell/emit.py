@@ -19,10 +19,13 @@ from plcc.cli import parse_args
 
 from plcc.verbose import VerboseContext, VERBOSE_OPTIONS
 from plcc.lang.reserved_words import reject_reserved_field_names
+from plcc.lang.unsupported_hooks import reject_unsupported_hooks
 from .validate import validate_fragments
 from .reserved_words import RESERVED_WORDS
 
 __doc__ = __doc__ + VERBOSE_OPTIONS
+
+_UNSUPPORTED_HOOKS = {'class', 'init'}
 
 
 class Events(enum.Enum):
@@ -45,13 +48,14 @@ def main(argv=None):
 def emit(model, output_dir):
     classes = model['classes']
     reject_reserved_field_names(classes, 'haskell', RESERVED_WORDS, stage='plcc-haskell-emit')
+    section = _find_haskell_section(model)
+    all_frags = section.get('fragments', []) if section else []
+    reject_unsupported_hooks(all_frags, 'Haskell', _UNSUPPORTED_HOOKS, stage='plcc-haskell-emit')
 
     output_dir.mkdir(parents=True, exist_ok=True)
     modules = _group_modules(classes)
     _write_cabal(modules, output_dir)
     _copy_runtime_files(output_dir)
-    section = _find_haskell_section(model)
-    all_frags = section.get('fragments', []) if section else []
     fragments_by_class = _group_fragments(all_frags)
     validate_fragments(all_frags, model['classes'])
     start_module = model['start'][0].upper() + model['start'][1:]
