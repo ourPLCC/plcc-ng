@@ -15,12 +15,12 @@ __doc__ = """plcc-diagram-plantuml-build
     Render a PlantUML diagram source file to a PNG image via plantuml.com.
 
 Usage:
-    plcc-diagram-plantuml-build --input=FILE --output=FILE [-v ...] [options]
+    plcc-diagram-plantuml-build --input=FILE --output=FILE [options]
 
 Options:
-    --input=FILE    Path to .puml source file.
-    --output=FILE   Path to write .png image.
-    -h --help       Show this message.
+    --input=FILE            Path to .puml source file.
+    --output=FILE           Path to write .png image.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

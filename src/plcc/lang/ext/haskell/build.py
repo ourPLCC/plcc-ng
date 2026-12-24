@@ -2,11 +2,11 @@
     Build a generated Haskell interpreter with cabal.
 
 Usage:
-    plcc-haskell-build --output=DIR [-v ...] [options]
+    plcc-haskell-build --output=DIR [options]
 
 Options:
-    --output=DIR    Directory containing generated Haskell files.
-    -h --help       Show this message.
+    --output=DIR            Directory containing generated Haskell files.
+    -h --help               Show this message.
 """
 
 import enum

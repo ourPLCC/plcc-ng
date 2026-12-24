@@ -6,7 +6,7 @@ record per line, each record representing a token, skip, or error).
 ## Usage
 
 ```text
-plcc-tokens [-v ...] [options] SPEC_JSON [SOURCE ...]
+plcc-tokens [options] SPEC_JSON [SOURCE ...]
 ```
 
 ## Arguments and options

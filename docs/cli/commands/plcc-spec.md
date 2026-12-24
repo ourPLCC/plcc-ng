@@ -5,7 +5,7 @@ Parse, validate, and print a PLCC grammar file as JSON.
 ## Usage
 
 ```text
-plcc-spec [-v ...] [options] FILE
+plcc-spec [options] FILE
 ```
 
 ## Arguments and options

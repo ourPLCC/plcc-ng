@@ -243,6 +243,10 @@ stderr, so exact equality against the expected file fails on the extra lines.
 The exit-status assertion is cheap defense in depth on top of that, and catches
 a nonzero exit whose output happens to match.
 
+The usage line on each command page is a copy too:
+`tests/docs/usage_line_test.py` compares it with the one in the command's
+`--help`, so change both together.
+
 A page's examples are only half of what can break. Adding, renaming, moving, or
 deleting a page can leave a nav entry or a link pointing at nothing, which
 `mkdocs build` reports as a warning and otherwise ignores. Run

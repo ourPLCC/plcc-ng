@@ -10,10 +10,10 @@ __doc__ = """plcc-diagram-syntax-plantuml-emit
     Emit a PlantUML EBNF diagram from spec JSON.
 
 Usage:
-    plcc-diagram-syntax-plantuml-emit [-v ...] [options]
+    plcc-diagram-syntax-plantuml-emit [options]
 
 Options:
-    -h --help   Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

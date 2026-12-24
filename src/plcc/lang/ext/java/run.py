@@ -2,11 +2,11 @@
     Run a compiled Java interpreter.
 
 Usage:
-    plcc-java-run --output=DIR [-v ...] [options]
+    plcc-java-run --output=DIR [options]
 
 Options:
-    --output=DIR    Directory containing compiled Java class files.
-    -h --help       Show this message.
+    --output=DIR            Directory containing compiled Java class files.
+    -h --help               Show this message.
 """
 
 import enum

@@ -6,7 +6,7 @@ and calls `plcc-<lang>-emit` for the specified target language.
 ## Usage
 
 ```text
-plcc-lang-emit [-v ...] --target=LANG --output=DIR
+plcc-lang-emit --target=LANG --output=DIR [options]
 ```
 
 ## Arguments and options

@@ -6,7 +6,7 @@ commands and prints each discovered language name, one per line.
 ## Usage
 
 ```text
-plcc-lang-list [-v ...] [options]
+plcc-lang-list [options]
 ```
 
 ## Arguments and options

@@ -26,7 +26,7 @@ __doc__ = """plcc-make
     Build a PLCC project from a spec file.
 
 Usage:
-    plcc-make [-v ...] [options]
+    plcc-make [options]
 
 Options:
     -h --help               Show this message.

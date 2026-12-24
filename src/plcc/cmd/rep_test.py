@@ -499,3 +499,11 @@ def test_rep_help_has_output_section():
 def test_rep_help_has_diagnostics_section():
     import plcc.cmd.rep as m
     assert "Diagnostics:" in m.__doc__
+
+
+def test_rep_help_says_files_replace_interactive_mode():
+    import plcc.cmd.rep as m
+    [source] = [l for l in m.__doc__.splitlines() if l.startswith("    SOURCE ")]
+    assert "Source files to evaluate." in source
+    assert "Omit, or pass -, to enter interactive mode." in source
+    assert "before" not in source

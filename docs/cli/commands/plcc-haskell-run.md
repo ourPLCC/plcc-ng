@@ -12,7 +12,7 @@ Requires cabal 3.0 or later on `PATH`. Run
 ## Usage
 
 ```text
-plcc-haskell-run --output=DIR [-v ...] [options]
+plcc-haskell-run --output=DIR [options]
 ```
 
 ## Arguments and options

@@ -2,11 +2,11 @@
     Run a generated Haskell interpreter.
 
 Usage:
-    plcc-haskell-run --output=DIR [-v ...] [options]
+    plcc-haskell-run --output=DIR [options]
 
 Options:
-    --output=DIR    Directory containing generated Haskell files.
-    -h --help       Show this message.
+    --output=DIR            Directory containing generated Haskell files.
+    -h --help               Show this message.
 """
 
 import enum

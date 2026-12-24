@@ -9,7 +9,7 @@ Requires the `plcc-diagram` package.
 ## Usage
 
 ```text
-plcc-diagram-run --input=FILE [-v ...] [options]
+plcc-diagram-run --input=FILE [options]
 ```
 
 ## Arguments and options

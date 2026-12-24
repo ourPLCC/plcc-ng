@@ -17,7 +17,7 @@ __doc__ = """plcc-diagram-class
     Generate and display a class diagram from a PLCC spec file.
 
 Usage:
-    plcc-diagram-class [-v ...] [options]
+    plcc-diagram-class [options]
 
 Options:
 """ + SPEC_OPTION + """\

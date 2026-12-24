@@ -13,10 +13,10 @@ __doc__ = """plcc-parser-list
     List installed parser plugins.
 
 Usage:
-    plcc-parser-list [-v ...] [options]
+    plcc-parser-list [options]
 
 Options:
-    -h --help   Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

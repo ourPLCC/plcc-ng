@@ -14,7 +14,7 @@ __doc__ = """plcc-diagram
     Generate all installed diagram types from a PLCC spec file.
 
 Usage:
-    plcc-diagram [-v ...] [options]
+    plcc-diagram [options]
 
 Options:
     -h --help               Show this message.

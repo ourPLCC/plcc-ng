@@ -11,12 +11,12 @@ __doc__ = """plcc-lang-build
     Dispatch to the appropriate plcc-<lang>-build command if it exists.
 
 Usage:
-    plcc-lang-build [-v ...] [options] --target=LANG --output=DIR
+    plcc-lang-build --target=LANG --output=DIR [options]
 
 Options:
-    --target=LANG   Target language.
-    --output=DIR    Output directory (already populated by plcc-lang-emit).
-    -h --help       Show this message.
+    --target=LANG           Target language.
+    --output=DIR            Output directory (already populated by plcc-lang-emit).
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

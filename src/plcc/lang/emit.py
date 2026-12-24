@@ -11,12 +11,12 @@ __doc__ = """plcc-lang-emit
     Dispatch to the appropriate plcc-<lang>-emit command.
 
 Usage:
-    plcc-lang-emit [-v ...] [options] --target=LANG --output=DIR
+    plcc-lang-emit --target=LANG --output=DIR [options]
 
 Options:
-    --target=LANG   Target language (e.g. PlantUML, Java, Python).
-    --output=DIR    Directory to write output files into.
-    -h --help       Show this message.
+    --target=LANG           Target language (e.g. PlantUML, Java, Python).
+    --output=DIR            Directory to write output files into.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

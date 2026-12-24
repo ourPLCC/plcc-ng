@@ -2,11 +2,11 @@
     Run a generated JavaScript interpreter.
 
 Usage:
-    plcc-javascript-run --output=DIR [-v ...] [options]
+    plcc-javascript-run --output=DIR [options]
 
 Options:
-    --output=DIR    Directory containing generated JavaScript files.
-    -h --help       Show this message.
+    --output=DIR            Directory containing generated JavaScript files.
+    -h --help               Show this message.
 """
 
 import enum

@@ -2,11 +2,11 @@
     Emit a Haskell interpreter from model JSON.
 
 Usage:
-    plcc-haskell-emit --output=DIR [-v ...] [options]
+    plcc-haskell-emit --output=DIR [options]
 
 Options:
-    --output=DIR    Directory to write output files into.
-    -h --help       Show this message.
+    --output=DIR            Directory to write output files into.
+    -h --help               Show this message.
 """
 
 import enum

@@ -8,7 +8,7 @@ Requires the `plcc-diagram` package.
 ## Usage
 
 ```text
-plcc-diagram-list [-v ...] [options]
+plcc-diagram-list [options]
 ```
 
 ## Arguments and options

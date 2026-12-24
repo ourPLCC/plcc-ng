@@ -8,7 +8,7 @@ Called by [`plcc-diagram-emit --type=class --format=plantuml`](plcc-diagram-emit
 ## Usage
 
 ```text
-plcc-diagram-class-plantuml-emit [--output=DIR] [-v ...] [options]
+plcc-diagram-class-plantuml-emit [options]
 ```
 
 ## Arguments and options

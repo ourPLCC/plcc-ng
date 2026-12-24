@@ -6,7 +6,7 @@ runs each installed `plcc-diagram-{type}` command in alphabetical order.
 ## Usage
 
 ```text
-plcc-diagram [-v ...] [options]
+plcc-diagram [options]
 ```
 
 ## Options

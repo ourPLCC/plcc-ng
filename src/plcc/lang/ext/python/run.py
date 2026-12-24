@@ -2,11 +2,11 @@
     Run a generated Python interpreter.
 
 Usage:
-    plcc-python-run --output=DIR [-v ...] [options]
+    plcc-python-run --output=DIR [options]
 
 Options:
-    --output=DIR    Directory containing generated Python files.
-    -h --help       Show this message.
+    --output=DIR            Directory containing generated Python files.
+    -h --help               Show this message.
 """
 
 import enum

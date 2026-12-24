@@ -6,7 +6,7 @@ and calls `plcc-<lang>-run` for the target language.
 ## Usage
 
 ```text
-plcc-lang-run --target=LANG --output=DIR [-v ...] [options]
+plcc-lang-run --target=LANG --output=DIR [options]
 ```
 
 ## Arguments and options

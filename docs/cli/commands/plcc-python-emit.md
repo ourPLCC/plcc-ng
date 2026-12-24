@@ -8,7 +8,7 @@ Called by [`plcc-lang-emit --target=Python`](plcc-lang-emit.md).
 ## Usage
 
 ```text
-plcc-python-emit --output=DIR [-v ...] [options]
+plcc-python-emit --output=DIR [options]
 ```
 
 ## Arguments and options

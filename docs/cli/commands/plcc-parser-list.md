@@ -6,7 +6,7 @@ and prints each discovered parser kind, one per line.
 ## Usage
 
 ```text
-plcc-parser-list [-v ...] [options]
+plcc-parser-list [options]
 ```
 
 ## Arguments and options

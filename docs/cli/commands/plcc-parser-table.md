@@ -7,7 +7,7 @@ JSON to stdout. Called by [`plcc-trees --parser=table`](plcc-trees.md)
 ## Usage
 
 ```text
-plcc-parser-table [-v ...] [options] --ll1=LL1_JSON
+plcc-parser-table --ll1=LL1_JSON [options]
 ```
 
 ## Arguments and options

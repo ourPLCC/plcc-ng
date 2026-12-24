@@ -11,7 +11,7 @@ __doc__ = """plcc-trees
     Dispatch to a parser plugin. Reads token JSONL, emits a parse tree.
 
 Usage:
-    plcc-trees [-v ...] [options] --ll1=LL1_JSON
+    plcc-trees --ll1=LL1_JSON [options]
 
 Options:
     --ll1=LL1_JSON          Path to LL(1) analysis JSON (required).

@@ -11,10 +11,10 @@ __doc__ = """plcc-lang-list
     List installed language emitter plugins.
 
 Usage:
-    plcc-lang-list [-v ...] [options]
+    plcc-lang-list [options]
 
 Options:
-    -h --help   Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 _EMIT_PATTERN = re.compile(r'^plcc-(.+)-emit$')

@@ -12,7 +12,7 @@ the emitted interpreter.
 ## Usage
 
 ```text
-plcc-haskell-emit --output=DIR [-v ...] [options]
+plcc-haskell-emit --output=DIR [options]
 ```
 
 ## Arguments and options

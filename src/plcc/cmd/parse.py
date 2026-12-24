@@ -19,17 +19,17 @@ __doc__ = """plcc-parse
     Parse source input and print parse tree in human-readable format.
 
 Usage:
-    plcc-parse [-v ...] [options] [SOURCE ...]
+    plcc-parse [options] [SOURCE ...]
 
 Arguments:
     SOURCE      Source files to parse. Reads stdin if none given.
 
 Options:
-    -h --help                   Show this message.
+    -h --help               Show this message.
 """ + SPEC_OPTION + """\
 
 Output:
-    -b --banner                 Show the version and spec banner on stderr.
+    -b --banner             Show the version and spec banner on stderr.
 """ + DIAGNOSTICS_OPTIONS
 
 

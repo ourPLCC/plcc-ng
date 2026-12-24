@@ -12,10 +12,10 @@ __doc__ = """plcc-ll1
     Perform LL(1) analysis on a grammar spec.
 
 Usage:
-    plcc-ll1 [-v ...] [options]
+    plcc-ll1 [options]
 
 Options:
-    -h --help       Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

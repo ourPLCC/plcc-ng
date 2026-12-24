@@ -10,7 +10,7 @@ You can also call it directly to pre-build before running other commands.
 ## Usage
 
 ```text
-plcc-make [-v ...] [options]
+plcc-make [options]
 ```
 
 ## Options

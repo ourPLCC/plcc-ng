@@ -121,18 +121,18 @@ __doc__ = """plcc-scan
     Tokenize source input and print tokens in human-readable format.
 
 Usage:
-    plcc-scan [-v ...] [options] [SOURCE ...]
+    plcc-scan [options] [SOURCE ...]
 
 Arguments:
     SOURCE      Source files to tokenize. Reads stdin if none given.
 
 Options:
-    -h --help                   Show this message.
+    -h --help               Show this message.
 """ + SPEC_OPTION + """\
 
 Output:
-    -t --trace                  Show detailed scanning output.
-    -b --banner                 Show the version and spec banner on stderr.
+    -t --trace              Show detailed scanning output.
+    -b --banner             Show the version and spec banner on stderr.
 """ + DIAGNOSTICS_OPTIONS
 
 

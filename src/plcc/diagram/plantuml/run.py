@@ -9,11 +9,11 @@ __doc__ = """plcc-diagram-plantuml-run
     Print the path to the rendered diagram image.
 
 Usage:
-    plcc-diagram-plantuml-run --input=FILE [-v ...] [options]
+    plcc-diagram-plantuml-run --input=FILE [options]
 
 Options:
-    --input=FILE    Path to image file.
-    -h --help       Show this message.
+    --input=FILE            Path to image file.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 
