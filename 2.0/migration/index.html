@@ -252,7 +252,7 @@
   
     
   
-  What's New
+  What's new
 
       </a>
     </li>
@@ -271,7 +271,7 @@
   
     
   
-  Quick Start
+  Quick start
 
       </a>
     </li>
@@ -330,7 +330,7 @@
           
   
   
-  Language Guide
+  Language guide
 
         </a>
       </li>
@@ -465,7 +465,7 @@
   <span class="md-ellipsis">
     
   
-    What's New
+    What's new
   
 
     
@@ -492,7 +492,7 @@
   <span class="md-ellipsis">
     
   
-    Quick Start
+    Quick start
   
 
     
@@ -796,7 +796,7 @@
   <span class="md-ellipsis">
     
   
-    Language Guide
+    Language guide
   
 
     
@@ -812,7 +812,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Language Guide
+    Language guide
   
 
           </label>
@@ -860,7 +860,7 @@
   <span class="md-ellipsis">
     
   
-    Lexical Section
+    Lexical section
   
 
     
@@ -888,7 +888,7 @@
   <span class="md-ellipsis">
     
   
-    Syntactic Section
+    Syntactic section
   
 
     
@@ -916,7 +916,7 @@
   <span class="md-ellipsis">
     
   
-    Semantic Section
+    Semantic section
   
 
     
@@ -1447,7 +1447,7 @@
   <span class="md-ellipsis">
     
   
-    All Commands
+    All commands
   
 
     
@@ -1463,7 +1463,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    All Commands
+    All commands
   
 
           </label>
@@ -2516,7 +2516,7 @@
 It adds Python semantics support, a cleaner CLI, and a more extensible architecture.
 It is not backward compatible — spec files and command invocations both require updates.</p>
 <h2 id="breaking-behavior-changes">Breaking behavior changes</h2>
-<p>These two command-output changes are easy to miss in the checklist below and
+<p>These changes are easy to miss in the checklist below and
 have caught instructors migrating workshop materials by surprise.</p>
 <p><strong><code>plcc-parse</code> always prints the full parse tree.</strong> There is no <code>-t</code> flag
 for tracing and no <code>OK</code> output on success — the parse tree is the output.</p>
@@ -2533,6 +2533,20 @@ ADDOP(+)
 </code></pre></div>
 <p>Update any documentation, tests, or course materials that show the old
 <code>TOKEN(lexeme)</code> format — they will no longer match actual output.</p>
+<p><strong>Each source file is parsed separately.</strong> PLCC joined its file arguments
+into one stream, so <code>rep p1 p2</code> could run a single program split across two
+files. PLCC-ng treats each file as complete on its own: a program cannot start
+in one file and finish in the next. For example, with <code>+(3</code> in <code>p1</code> and <code>,4)</code>
+in <code>p2</code>:</p>
+<div class="highlight"><pre><span></span><code>$ plcc-rep p1 p2
+plcc-parser-table: p1:1:3: error: expected &#39;COMMA&#39;, got end of file
+plcc-parser-table: p2:1:1: error: unexpected &#39;COMMA&#39;, no production for &#39;Program&#39;
+</code></pre></div>
+<p>To run them as one program, join the files yourself:</p>
+<div class="highlight"><pre><span></span><code>$ cat p1 p2 | plcc-rep
+7
+</code></pre></div>
+<p>The same applies to <code>plcc-scan</code> and <code>plcc-parse</code>.</p>
 <p><strong>The <code>_run()</code> entry point must return a string.</strong> This applies whether
 you're migrating an old <code>$run()</code> or have already ported to <code>_run()</code>. Java's
 <code>_run()</code> changed from <code>void</code> (print inside the method) to <code>String</code> (return
@@ -2765,7 +2779,7 @@ unchanged — paths are resolved relative to the file that contains the <code>%i
 <tr>
 <td><code>rep [-t] [-n] [file...]</code></td>
 <td><code>plcc-rep [file...]</code></td>
-<td></td>
+<td>Each file is parsed separately; to run a program split across files, use <code>cat f1 f2 \| plcc-rep</code></td>
 </tr>
 <tr>
 <td><code>parse --json_ast</code></td>
