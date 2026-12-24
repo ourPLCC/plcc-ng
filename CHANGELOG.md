@@ -1,6 +1,43 @@
 # CHANGELOG
 
 
+## v2.0.8 (2026-12-24)
+
+### Bug Fixes
+
+- **cmd**: Name the source file in plcc-parse and plcc-rep locations
+  ([`2fa1bbe`](https://github.com/ourPLCC/plcc-ng/commit/2fa1bbec180b9cba6318b726e7f3f4a3a4fa0bd9))
+
+TreePipeline fed plcc-tokens on stdin without --source-name, so trees and parse errors showed "-"
+  instead of the file they came from.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Chores
+
+- **devcontainer**: Trust the workspace folder, not a fixed path, for git
+  ([`15beb6d`](https://github.com/ourPLCC/plcc-ng/commit/15beb6d8f0c2767c1605fa185b02ded49f2d1721))
+
+containerEnv marked the literal /workspaces/plcc-ng safe for git, while postCreateCommand runs `git
+  status` in ${containerWorkspaceFolder}. In a checkout under any other path, git refused the repo
+  and the post-create assertion failed. Use ${containerWorkspaceFolder}, as plcc-ng-demo does.
+
+Refs CR-1017
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Testing
+
+- **python**: Wait for the program's reply before sending SIGINT
+  ([`e7f0cd9`](https://github.com/ourPLCC/plcc-ng/commit/e7f0cd9f56bdd20d00e0796d3d4d5cea34b4ba52))
+
+The test slept a fixed 0.1 s before interrupting the generated main.py. On a busy machine the
+  program had not reached its stdin loop by then, so it did not exit 130 and the test failed with
+  nothing wrong in the code.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.7 (2026-12-23)
 
 ### Bug Fixes
