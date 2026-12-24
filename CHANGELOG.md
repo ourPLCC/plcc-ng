@@ -1,6 +1,23 @@
 # CHANGELOG
 
 
+## v2.0.11 (2026-12-24)
+
+### Bug Fixes
+
+- **java**: Render top fragments instead of dropping them
+  ([`b483b8c`](https://github.com/ourPLCC/plcc-ng/commit/b483b8c3357655f6682ebafca0239c4121a8cc89))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **specs**: Design the Java top fragment
+  ([`6769c66`](https://github.com/ourPLCC/plcc-ng/commit/6769c66651c8d9337c46c3815f0e44a6dea502a2))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.10 (2026-12-24)
 
 ### Bug Fixes
