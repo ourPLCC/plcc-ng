@@ -2648,8 +2648,8 @@ public int apply(int left, int right) {
 <tbody>
 <tr>
 <td><code>top</code></td>
-<td>Top of the file, before the class</td>
-<td>Package declarations</td>
+<td>Top of the file, before the imports</td>
+<td>File header comments</td>
 </tr>
 <tr>
 <td><code>import</code></td>
@@ -2679,6 +2679,7 @@ public int apply(int left, int right) {
 </tbody>
 </table>
 <p><code>body</code> is the default when no kind is given (plain <code>ClassName</code> with no colon).</p>
+<p>Package declarations are not supported: all generated classes must stay in the same (default) package.</p>
 <h3 id="example">Example</h3>
 <div class="highlight"><pre><span></span><code>WholeExp:import
 %%%
