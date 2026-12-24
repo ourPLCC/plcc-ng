@@ -34,15 +34,15 @@ plugins:
 
 nav:
   - Home: index.md
-  - What's New: whats-new.md
-  - Quick Start: quick-start.md
+  - What's new: whats-new.md
+  - Quick start: quick-start.md
   - Installation: installation.md
   - Migration from PLCC: migration.md
-  - Language Guide:
+  - Language guide:
     - Overview: language-guide/index.md
-    - Lexical Section: language-guide/lexical.md
-    - Syntactic Section: language-guide/syntactic.md
-    - Semantic Section: language-guide/semantic.md
+    - Lexical section: language-guide/lexical.md
+    - Syntactic section: language-guide/syntactic.md
+    - Semantic section: language-guide/semantic.md
     - Languages:
       - Haskell: language-guide/languages/haskell.md
       - Java: language-guide/languages/java.md
@@ -57,7 +57,7 @@ nav:
       - Language extensions: cli/guide/language-extensions.md
       - Parser extensions: cli/guide/parser-extensions.md
       - Diagram extensions: cli/guide/diagram-extensions.md
-    - All Commands:
+    - All commands:
       - plcc-diagram: cli/commands/plcc-diagram.md
       - plcc-diagram-build: cli/commands/plcc-diagram-build.md
       - plcc-diagram-class: cli/commands/plcc-diagram-class.md

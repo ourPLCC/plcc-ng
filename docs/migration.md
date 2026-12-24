@@ -6,7 +6,7 @@ It is not backward compatible — spec files and command invocations both requir
 
 ## Breaking behavior changes
 
-These two command-output changes are easy to miss in the checklist below and
+These changes are easy to miss in the checklist below and
 have caught instructors migrating workshop materials by surprise.
 
 **`plcc-parse` always prints the full parse tree.** There is no `-t` flag
@@ -28,6 +28,27 @@ ADDOP(+)
 
 Update any documentation, tests, or course materials that show the old
 `TOKEN(lexeme)` format — they will no longer match actual output.
+
+**Each source file is parsed separately.** PLCC joined its file arguments
+into one stream, so `rep p1 p2` could run a single program split across two
+files. PLCC-ng treats each file as complete on its own: a program cannot start
+in one file and finish in the next. For example, with `+(3` in `p1` and `,4)`
+in `p2`:
+
+```
+$ plcc-rep p1 p2
+plcc-parser-table: p1:1:3: error: expected 'COMMA', got end of file
+plcc-parser-table: p2:1:1: error: unexpected 'COMMA', no production for 'Program'
+```
+
+To run them as one program, join the files yourself:
+
+```
+$ cat p1 p2 | plcc-rep
+7
+```
+
+The same applies to `plcc-scan` and `plcc-parse`.
 
 **The `_run()` entry point must return a string.** This applies whether
 you're migrating an old `$run()` or have already ported to `_run()`. Java's
@@ -190,7 +211,7 @@ unchanged — paths are resolved relative to the file that contains the `%includ
 | `plccmk [-c] [file]` | *(not needed)* | Top-level commands generate and compile automatically |
 | `scan [file...]` | `plcc-scan [file...]` | Token output format changed (see below) |
 | `parse [-t] [-n] [file...]` | `plcc-parse [file...]` | Always shows parse tree; no `-t` flag needed |
-| `rep [-t] [-n] [file...]` | `plcc-rep [file...]` | |
+| `rep [-t] [-n] [file...]` | `plcc-rep [file...]` | Each file is parsed separately; to run a program split across files, use `cat f1 f2 \| plcc-rep` |
 | `parse --json_ast` | `plcc-tokens \| plcc-trees` | See below |
 
 **Token output format change:**

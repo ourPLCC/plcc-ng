@@ -106,7 +106,7 @@ it matters. Migrating a course? Start with the
 PLCC generated Java, and only Java. PLCC-ng generates scanners,
 parsers, and interpreters in Python, Java, Haskell, or JavaScript —
 pick the language your course teaches and write your semantics in
-it. Start with the [Language Guide](language-guide/index.md), then
+it. Start with the [Language guide](language-guide/index.md), then
 see the per-language pages for
 [Python](language-guide/languages/python.md),
 [Java](language-guide/languages/java.md),
@@ -153,7 +153,7 @@ same CLI conventions. See the
 
 ### A real documentation site
 
-You're reading it. The [Language Guide](language-guide/index.md)
+You're reading it. The [Language guide](language-guide/index.md)
 covers every section of a spec file with worked examples, and the
 [CLI reference](cli/index.md) documents every command and flag.
 

@@ -76,7 +76,7 @@ Create a file named `spec.plcc`:
     ```
 
 PLCC-ng automatically generates fields such as `numList` from the grammar.
-The [Language Guide](language-guide/index.md) explains how this mapping works.
+The [Language guide](language-guide/index.md) explains how this mapping works.
 
 ### 2. Scan source text
 
@@ -133,5 +133,5 @@ and executed it with `plcc-rep`.
 
 ## What next
 
-- [Language Guide](language-guide/index.md) - Learn to specify languages.
-- [CLI Reference](cli/index.md) - Learn about commands.
+- [Language guide](language-guide/index.md) - Learn to specify languages.
+- [CLI reference](cli/index.md) - Learn about commands.

@@ -15,6 +15,9 @@ plcc-rep [-v ...] [options] [SOURCE ...]
 |---|---|
 | `SOURCE` | Source files to evaluate. Omit (or pass `-`) to enter interactive mode. |
 
+Each `SOURCE` is parsed separately, so a program cannot span two files.
+To treat several files as one, join them first: `cat f1 f2 | plcc-rep`.
+
 ## Options
 
 | Option | Description |
