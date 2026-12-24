@@ -94,7 +94,7 @@ Fragments inject code at specific locations in the generated file. Use `ClassNam
 
 `body` is the default when no kind is given (plain `ClassName` with no colon).
 
-JavaScript has no `class` hook. JavaScript classes do not support interface declarations or multiple inheritance, so there is nothing to inject into the class declaration line.
+JavaScript has no `class` hook. JavaScript classes do not support interface declarations or multiple inheritance, so there is nothing to inject into the class declaration line. Using one is an error.
 
 ### Example
 
@@ -220,7 +220,7 @@ No build step is required — Node.js does not need a compilation step, so `plcc
 
 ## Restrictions
 
-- No `class` hook (unlike Java and Python). There is no equivalent in JavaScript.
+- No `class` hook (unlike Java and Python); using one is an error. There is no equivalent in JavaScript.
 - Generated code uses CommonJS (`require` / `module.exports`). ESM (`import` / `export`) is not supported.
 - All output files are overwritten on every emit run — do not edit them directly.
 - Sibling generated classes are not automatically in scope; require them explicitly with an `import` fragment.
