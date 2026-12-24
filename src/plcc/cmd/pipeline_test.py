@@ -79,6 +79,29 @@ def test_run_passes_child_flags_to_subprocesses(monkeypatch):
     assert all("--flag" in c for c in calls)
 
 
+def _tokens_command(monkeypatch, run):
+    calls = []
+
+    def mock_popen(args, **kwargs):
+        calls.append(list(args))
+        return _proc()
+
+    monkeypatch.setattr(subprocess, "Popen", mock_popen)
+    run()
+    return next(c for c in calls if c[0] == "plcc-tokens")
+
+
+def test_run_passes_source_name_to_plcc_tokens(monkeypatch, pipeline):
+    command = _tokens_command(
+        monkeypatch, lambda: pipeline.run(b"x\n", source="myfile.txt"))
+    assert "--source-name=myfile.txt" in command
+
+
+def test_run_labels_source_as_stdin_by_default(monkeypatch, pipeline):
+    command = _tokens_command(monkeypatch, lambda: pipeline.run(b"x\n"))
+    assert "--source-name=-" in command
+
+
 def test_run_returns_multiple_records(monkeypatch, pipeline):
     combined = _tree_record() + _error_record_with_source("trailing")
     procs = iter([_proc(), _proc(stdout=combined)])

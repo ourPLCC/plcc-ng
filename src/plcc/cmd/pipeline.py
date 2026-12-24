@@ -74,15 +74,16 @@ class TreePipeline:
         self._trees_flags = trees_flags if trees_flags is not None else self._child_flags
         self._verbose = verbose
 
-    def run(self, content, eof=False):
-        """Run the pipeline.
+    def run(self, content, eof=False, source="-"):
+        """Run the pipeline over content, reporting locations as being in source.
 
         Returns None  — need more input (no records, or only EOF errors with eof=False).
         Returns list  — list of (record_dict, raw_bytes) pairs ready to dispatch.
         """
         stderr_mode = subprocess.PIPE if self._verbose else None
         tokens_proc = subprocess.Popen(
-            ["plcc-tokens", self._spec_path, "-"] + self._child_flags,
+            ["plcc-tokens", self._spec_path,
+             f"--source-name={source}", "-"] + self._child_flags,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=stderr_mode,

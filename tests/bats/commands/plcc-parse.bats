@@ -41,6 +41,43 @@ setup() {
     [[ "$output" =~ NUM\ \'42\'\ \[-:1:1\] ]]
 }
 
+@test "plcc-parse names the source file on token leaves" {
+    cp "${FIXTURES}/arith.plcc" spec.plcc
+    echo '42' > input
+    run plcc-parse input
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"NUM '42' [input:1:1]"* ]]
+}
+
+@test "plcc-parse names each source file, and stdin as '-'" {
+    cp "${FIXTURES}/arith.plcc" spec.plcc
+    echo '1' > first
+    echo '2' > second
+    run bash -c "echo '3' | plcc-parse first - second"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"NUM '1' [first:1:1]"* ]]
+    [[ "$output" == *"NUM '3' [-:1:1]"* ]]
+    [[ "$output" == *"NUM '2' [second:1:1]"* ]]
+}
+
+@test "plcc-parse names the source file in lexical and syntax errors" {
+    cp "${FIXTURES}/arith.plcc" spec.plcc
+    echo '@' > lexical
+    echo '+' > syntax
+    run plcc-parse lexical syntax
+    [ "$status" -ne 0 ]
+    [[ "$output" == *" lexical:1:1: error:"* ]]
+    [[ "$output" == *" syntax:1:1: error:"* ]]
+}
+
+@test "plcc-parse names the source file when input ends too soon" {
+    cp "${FIXTURES}/arith.plcc" spec.plcc
+    echo '1 +' > partial
+    run plcc-parse partial
+    [ "$status" -ne 0 ]
+    [[ "$output" == *" partial:1:"*": error:"* ]]
+}
+
 @test "plcc-parse reports spec file error from plcc-make" {
     run --separate-stderr bash -c "cd '${WORK_DIR}' && rm spec.plcc && plcc-parse"
     [[ "$stderr" == *"spec file not found"* ]]

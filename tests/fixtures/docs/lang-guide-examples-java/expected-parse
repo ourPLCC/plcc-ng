@@ -1,21 +1,21 @@
 Prog
   WholeExp
-    WHOLE '3' [-:1:1]
+    WHOLE '3' [samples:1:1]
 Prog
   SubExp
     WholeExp
-      WHOLE '3' [-:3:3]
+      WHOLE '3' [samples:3:3]
     WholeExp
-      WHOLE '2' [-:3:5]
+      WHOLE '2' [samples:3:5]
 Prog
   SubExp
     SubExp
       WholeExp
-        WHOLE '4' [-:5:5]
+        WHOLE '4' [samples:5:5]
       WholeExp
-        WHOLE '1' [-:5:7]
+        WHOLE '1' [samples:5:7]
     SubExp
       WholeExp
-        WHOLE '3' [-:5:13]
+        WHOLE '3' [samples:5:13]
       WholeExp
-        WHOLE '2' [-:5:15]
+        WHOLE '2' [samples:5:15]
