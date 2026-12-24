@@ -65,9 +65,9 @@ def _render_alternatives(rules):
     if len(nonempty) == len(rendered):
         return ' | '.join(texts)
     if len(nonempty) == 1 and 'separator' in nonempty[0][0]:
-        # The sole non-empty alternative is a `{ ... }` repetition, which
-        # already matches zero occurrences -- wrapping it in `[ ... ]` would
-        # just be a bypass around a bypass.
+        # The sole non-empty alternative is a repetition, which already
+        # matches zero occurrences -- wrapping it in `[ ... ]` would just be
+        # a bypass around a bypass.
         return texts[0]
     return '[ ' + ' | '.join(texts) + ' ]'
 
@@ -86,7 +86,9 @@ def _render_repeating(rule):
     body = ', '.join(_render_symbol(s) for s in rule['rhsSymbolList'])
     sep = rule['separator']
     if sep:
-        return f'{{ {body}, \'{sep["name"]}\' }}'
+        # The separator goes only between items, so the first item stands
+        # alone and each later one brings its separator with it.
+        return f'[ {body}, {{ \'{sep["name"]}\', {body} }} ]'
     return f'{{ {body} }}'
 
 

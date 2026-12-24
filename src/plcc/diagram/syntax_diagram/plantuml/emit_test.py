@@ -70,7 +70,40 @@ def test_repeating_rule_no_separator():
 
 def test_repeating_rule_with_separator():
     result = build_ebnf(_spec([_REPEAT('Args', [_NT('Arg')], sep='COMMA')]))
-    assert "Args = { Arg, 'COMMA' } ;" in result
+    assert "Args = [ Arg, { 'COMMA', Arg } ] ;" in result
+
+
+def test_repeating_rule_with_separator_repeats_the_whole_item():
+    result = build_ebnf(_spec([_REPEAT('Pairs', [_T('NUM'), _NT('Expr')], sep='COMMA')]))
+    assert "Pairs = [ 'NUM', Expr, { 'COMMA', 'NUM', Expr } ] ;" in result
+
+
+def test_repeating_rule_with_separator_and_empty_alternative_is_not_double_wrapped():
+    rules = [
+        _REPEAT('Args', [_NT('Arg')], sep='COMMA'),
+        _RULE('Args', 'None', []),
+    ]
+    result = build_ebnf(_spec(rules))
+    assert "Args = [ Arg, { 'COMMA', Arg } ] ;" in result
+
+
+def test_repeating_rule_with_separator_beside_another_alternative():
+    rules = [
+        _REPEAT('Args', [_NT('Arg')], sep='COMMA'),
+        _RULE('Args', 'All', [_T('STAR')]),
+    ]
+    result = build_ebnf(_spec(rules))
+    assert "Args = [ Arg, { 'COMMA', Arg } ] | 'STAR' ;" in result
+
+
+def test_repeating_rule_with_separator_beside_empty_and_another_alternative():
+    rules = [
+        _REPEAT('Args', [_NT('Arg')], sep='COMMA'),
+        _RULE('Args', 'All', [_T('STAR')]),
+        _RULE('Args', 'None', []),
+    ]
+    result = build_ebnf(_spec(rules))
+    assert "Args = [ [ Arg, { 'COMMA', Arg } ] | 'STAR' ] ;" in result
 
 
 def test_repeating_rule_with_empty_alternative_is_not_double_wrapped():
