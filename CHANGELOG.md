@@ -1,6 +1,44 @@
 # CHANGELOG
 
 
+## v2.0.9 (2026-12-24)
+
+### Bug Fixes
+
+- **cli**: Make command help text consistent
+  ([`b0cd07d`](https://github.com/ourPLCC/plcc-ng/commit/b0cd07d184009a2529d5afdfdbc33d41124791e8))
+
+Start every option description in the same column. Use plain [options] in usage lines; parse_args
+  repeats -v in the copy docopt parses, so -vv still counts. Say in plcc-rep --help that files are
+  evaluated instead of entering interactive mode, not before it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- Make the navigation agree with page titles
+  ([`5ef3a3f`](https://github.com/ourPLCC/plcc-ng/commit/5ef3a3fba33054f051d00972cf088e4ada403b3b))
+
+Call the parts of a spec file sections everywhere, since the specification is the whole file, and
+  use sentence case in navigation labels and links.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- Say that each source file is parsed separately
+  ([`e4282d8`](https://github.com/ourPLCC/plcc-ng/commit/e4282d8c920f32c32306618b11a6fa02bb48b77c))
+
+PLCC's rep joined its file arguments into one stream; plcc-rep does not. Add this to the migration
+  guide's breaking changes and to the plcc-scan, plcc-parse, and plcc-rep pages, with cat as the way
+  to join files.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **specs**: Design consistent command help text
+  ([`6dbe52b`](https://github.com/ourPLCC/plcc-ng/commit/6dbe52bd4dbbd3dcae76320d871a48a21ceff34b))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.8 (2026-12-24)
 
 ### Bug Fixes
