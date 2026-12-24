@@ -6,5 +6,5 @@ only a handful of them day-to-day.
 
 - [Guide](guide/author-commands.md) — start here to understand which commands
   to use and how they fit together.
-- [All Commands](commands/plcc-scan.md) — jump straight to the reference for a
+- [All commands](commands/plcc-scan.md) — jump straight to the reference for a
   specific command.

@@ -1,6 +1,6 @@
-# Lexical specification
+# Lexical section
 
-The lexical specification defines what the scanner recognizes and which
+The lexical section defines what the scanner recognizes and which
 matches it should emit as a token.
 
 ## Syntax

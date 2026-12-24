@@ -1,6 +1,6 @@
-# Syntactic specification
+# Syntactic section
 
-The syntactic specification defines the structure of your language
+The syntactic section defines the structure of your language
 in a dialect of BNF. Each production rule maps a nonterminal to
 a sequence of symbols on its right-hand side.
 

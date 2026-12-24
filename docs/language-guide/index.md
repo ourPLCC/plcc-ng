@@ -94,7 +94,7 @@ to develop and test a language incrementally.
 
 ## What next
 
-- [Lexical Section](lexical.md) — `token` and `skip` syntax, scanning algorithm
-- [Syntactic Section](syntactic.md) — BNF rules, parse tree class hierarchy
-- [Semantic Section](semantic.md) — embedding code, hooks, target language selection
+- [Lexical section](lexical.md) — `token` and `skip` syntax, scanning algorithm
+- [Syntactic section](syntactic.md) — BNF rules, parse tree class hierarchy
+- [Semantic section](semantic.md) — embedding code, hooks, target language selection
 - [Examples](examples.md) — worked examples of increasing complexity
