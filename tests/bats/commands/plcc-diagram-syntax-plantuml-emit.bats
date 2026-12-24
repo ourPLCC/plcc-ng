@@ -35,3 +35,16 @@ setup() {
     [ "$status" -eq 0 ]
     [[ "$output" =~ "'PLUS'" ]]
 }
+
+@test "emitter draws a **= separator only between items" {
+    cat > "${BATS_TEST_TMPDIR}/list.plcc" <<'SPEC'
+skip  WHITESPACE '\s+'
+token NUM        '\d+'
+token COMMA      ','
+%
+<List>     **= <NUM> +COMMA
+SPEC
+    run bash -c "plcc-spec '${BATS_TEST_TMPDIR}/list.plcc' | plcc-diagram-syntax-plantuml-emit"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"List = [ 'NUM', { 'COMMA', 'NUM' } ] ;"* ]]
+}
