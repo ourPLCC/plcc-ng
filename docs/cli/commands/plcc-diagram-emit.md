@@ -8,7 +8,7 @@ Requires the `plcc-diagram` package.
 ## Usage
 
 ```text
-plcc-diagram-emit --type=TYPE [-v ...] [options]
+plcc-diagram-emit --type=TYPE [options]
 ```
 
 ## Arguments and options

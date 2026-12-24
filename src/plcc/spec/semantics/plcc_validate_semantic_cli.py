@@ -12,10 +12,10 @@ __doc__ = """plcc-validate-semantic
     Validate the semantic section of a spec JSON.
 
 Usage:
-    plcc-validate-semantic [-v ...] [options]
+    plcc-validate-semantic [options]
 
 Options:
-    -h --help   Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

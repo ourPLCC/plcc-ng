@@ -2,11 +2,11 @@
     Compile generated Java source files.
 
 Usage:
-    plcc-java-build --output=DIR [-v ...] [options]
+    plcc-java-build --output=DIR [options]
 
 Options:
-    --output=DIR    Directory containing generated Java files.
-    -h --help       Show this message.
+    --output=DIR            Directory containing generated Java files.
+    -h --help               Show this message.
 """
 
 import enum

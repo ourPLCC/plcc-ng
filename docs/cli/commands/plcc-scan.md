@@ -5,7 +5,7 @@ Tokenize source input and print tokens in human-readable format.
 ## Usage
 
 ```text
-plcc-scan [-v ...] [options] [SOURCE ...]
+plcc-scan [options] [SOURCE ...]
 ```
 
 ## Arguments

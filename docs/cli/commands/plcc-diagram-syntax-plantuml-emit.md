@@ -8,7 +8,7 @@ Called by [`plcc-diagram-emit --type=syntax --format=plantuml`](plcc-diagram-emi
 ## Usage
 
 ```text
-plcc-diagram-syntax-plantuml-emit [-v ...] [options]
+plcc-diagram-syntax-plantuml-emit [options]
 ```
 
 ## Arguments and options

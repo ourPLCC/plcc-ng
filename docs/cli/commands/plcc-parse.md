@@ -5,7 +5,7 @@ Parse source input and print the parse tree in human-readable format.
 ## Usage
 
 ```text
-plcc-parse [-v ...] [options] [SOURCE ...]
+plcc-parse [options] [SOURCE ...]
 ```
 
 ## Arguments

@@ -7,7 +7,7 @@ PREDICT sets, any conflicts, and any left-recursion cycles.
 ## Usage
 
 ```text
-plcc-ll1 [-v ...] [options]
+plcc-ll1 [options]
 ```
 
 ## Arguments and options

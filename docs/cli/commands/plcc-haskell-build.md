@@ -10,7 +10,7 @@ Requires GHC 9.4 or later and cabal 3.0 or later on `PATH`.
 ## Usage
 
 ```text
-plcc-haskell-build --output=DIR [-v ...] [options]
+plcc-haskell-build --output=DIR [options]
 ```
 
 ## Arguments and options

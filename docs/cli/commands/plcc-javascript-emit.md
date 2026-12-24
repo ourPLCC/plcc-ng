@@ -10,7 +10,7 @@ Requires Node.js 18 or later on `PATH` to run the emitted interpreter.
 ## Usage
 
 ```text
-plcc-javascript-emit --output=DIR [-v ...] [options]
+plcc-javascript-emit --output=DIR [options]
 ```
 
 ## Arguments and options

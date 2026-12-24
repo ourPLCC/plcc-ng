@@ -11,11 +11,11 @@ __doc__ = """plcc-diagram-class-plantuml-emit
     Emit a PlantUML class diagram from model JSON.
 
 Usage:
-    plcc-diagram-class-plantuml-emit [--output=DIR] [-v ...] [options]
+    plcc-diagram-class-plantuml-emit [options]
 
 Options:
-    --output=DIR    Directory to write diagram.puml into (writes to stdout if omitted).
-    -h --help       Show this message.
+    --output=DIR            Directory to write diagram.puml into (writes to stdout if omitted).
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

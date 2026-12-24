@@ -2,11 +2,11 @@
     Emit a JavaScript interpreter from model JSON.
 
 Usage:
-    plcc-javascript-emit --output=DIR [-v ...] [options]
+    plcc-javascript-emit --output=DIR [options]
 
 Options:
-    --output=DIR    Directory to write output files into.
-    -h --help       Show this message.
+    --output=DIR            Directory to write output files into.
+    -h --help               Show this message.
 """
 
 import enum

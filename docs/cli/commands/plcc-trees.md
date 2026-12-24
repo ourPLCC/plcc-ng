@@ -6,7 +6,7 @@ tree JSON to stdout. The parser plugin is selected with `--parser`.
 ## Usage
 
 ```text
-plcc-trees [-v ...] [options] --ll1=LL1_JSON
+plcc-trees --ll1=LL1_JSON [options]
 ```
 
 ## Arguments and options

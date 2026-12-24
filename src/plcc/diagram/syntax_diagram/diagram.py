@@ -17,7 +17,7 @@ __doc__ = """plcc-diagram-syntax
     Generate and display a syntax grammar diagram from a PLCC spec file.
 
 Usage:
-    plcc-diagram-syntax [-v ...] [options]
+    plcc-diagram-syntax [options]
 
 Options:
 """ + SPEC_OPTION + """\

@@ -10,7 +10,7 @@ Requires Node.js 18 or later on `PATH`.
 ## Usage
 
 ```text
-plcc-javascript-run --output=DIR [-v ...] [options]
+plcc-javascript-run --output=DIR [options]
 ```
 
 ## Arguments and options

@@ -8,7 +8,7 @@ Called by [`plcc-lang-run --target=Python`](plcc-lang-run.md).
 ## Usage
 
 ```text
-plcc-python-run --output=DIR [-v ...] [options]
+plcc-python-run --output=DIR [options]
 ```
 
 ## Arguments and options

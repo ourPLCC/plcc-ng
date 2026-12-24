@@ -9,7 +9,7 @@ Called by [`plcc-lang-emit --target=Java`](plcc-lang-emit.md).
 ## Usage
 
 ```text
-plcc-java-emit --output=DIR [-v ...] [options]
+plcc-java-emit --output=DIR [options]
 ```
 
 ## Arguments and options

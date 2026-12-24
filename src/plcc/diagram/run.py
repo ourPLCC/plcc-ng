@@ -11,12 +11,12 @@ __doc__ = """plcc-diagram-run
     Dispatch to the appropriate plcc-diagram-<fmt>-run command.
 
 Usage:
-    plcc-diagram-run --input=FILE [-v ...] [options]
+    plcc-diagram-run --input=FILE [options]
 
 Options:
-    --format=FMT    Diagram format [default: plantuml].
-    --input=FILE    Path to diagram image file.
-    -h --help       Show this message.
+    --format=FMT            Diagram format [default: plantuml].
+    --input=FILE            Path to diagram image file.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

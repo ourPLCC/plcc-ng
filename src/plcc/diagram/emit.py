@@ -11,12 +11,12 @@ __doc__ = """plcc-diagram-emit
     Dispatch model JSON to the appropriate plcc-diagram-{type}-{fmt}-emit command.
 
 Usage:
-    plcc-diagram-emit --type=TYPE [-v ...] [options]
+    plcc-diagram-emit --type=TYPE [options]
 
 Options:
-    --type=TYPE     Diagram type (e.g., class).
-    --format=FMT    Diagram format [default: plantuml].
-    -h --help       Show this message.
+    --type=TYPE             Diagram type (e.g., class).
+    --format=FMT            Diagram format [default: plantuml].
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

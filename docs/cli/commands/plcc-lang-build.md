@@ -7,7 +7,7 @@ success — not all languages require a build step (Python does not).
 ## Usage
 
 ```text
-plcc-lang-build [-v ...] --target=LANG --output=DIR
+plcc-lang-build --target=LANG --output=DIR [options]
 ```
 
 ## Arguments and options

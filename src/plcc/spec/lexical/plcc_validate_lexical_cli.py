@@ -11,10 +11,10 @@ __doc__ = """plcc-validate-lexical
     Validate the lexical section of a spec JSON.
 
 Usage:
-    plcc-validate-lexical [-v ...] [options]
+    plcc-validate-lexical [options]
 
 Options:
-    -h --help   Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

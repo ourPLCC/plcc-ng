@@ -6,7 +6,7 @@ then evaluates it using the generated semantics.
 ## Usage
 
 ```text
-plcc-rep [-v ...] [options] [SOURCE ...]
+plcc-rep [options] [SOURCE ...]
 ```
 
 ## Arguments

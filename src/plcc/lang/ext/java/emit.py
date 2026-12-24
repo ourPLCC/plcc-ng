@@ -2,11 +2,11 @@
     Emit a Java interpreter from model JSON.
 
 Usage:
-    plcc-java-emit --output=DIR [-v ...] [options]
+    plcc-java-emit --output=DIR [options]
 
 Options:
-    --output=DIR    Directory to write output files into.
-    -h --help       Show this message.
+    --output=DIR            Directory to write output files into.
+    -h --help               Show this message.
 """
 
 import enum

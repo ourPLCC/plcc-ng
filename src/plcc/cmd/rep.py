@@ -21,10 +21,10 @@ __doc__ = """plcc-rep
     REPL — read, eval, print loop for a PLCC spec.
 
 Usage:
-    plcc-rep [-v ...] [options] [SOURCE ...]
+    plcc-rep [options] [SOURCE ...]
 
 Arguments:
-    SOURCE      Source files to evaluate before entering interactive mode.
+    SOURCE      Source files to evaluate. Omit, or pass -, to enter interactive mode.
 
 Options:
     -h --help               Show this message.

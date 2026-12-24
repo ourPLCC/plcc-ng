@@ -7,7 +7,7 @@ uses to generate source code.
 ## Usage
 
 ```text
-plcc-model [-v ...] [options] [SPEC_JSON]
+plcc-model [options] [SPEC_JSON]
 ```
 
 ## Arguments and options

@@ -11,13 +11,13 @@ __doc__ = """plcc-diagram-build
     Dispatch to the appropriate plcc-diagram-<fmt>-build command.
 
 Usage:
-    plcc-diagram-build --input=FILE --output=FILE [-v ...] [options]
+    plcc-diagram-build --input=FILE --output=FILE [options]
 
 Options:
-    --format=FMT    Diagram format [default: plantuml].
-    --input=FILE    Path to diagram source file.
-    --output=FILE   Path to write image file.
-    -h --help       Show this message.
+    --format=FMT            Diagram format [default: plantuml].
+    --input=FILE            Path to diagram source file.
+    --output=FILE           Path to write image file.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 

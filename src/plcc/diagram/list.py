@@ -11,10 +11,10 @@ __doc__ = """plcc-diagram-list
     List installed diagram plugins.
 
 Usage:
-    plcc-diagram-list [-v ...] [options]
+    plcc-diagram-list [options]
 
 Options:
-    -h --help   Show this message.
+    -h --help               Show this message.
 """ + VERBOSE_OPTIONS
 
 _PLUGIN_PATTERN = re.compile(r'^plcc-diagram-([a-z][a-z0-9]*)-([a-z][a-z0-9]*)-emit$')

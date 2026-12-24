@@ -10,7 +10,7 @@ Requires Java JDK 21 or later on `PATH`.
 ## Usage
 
 ```text
-plcc-java-run --output=DIR [-v ...] [options]
+plcc-java-run --output=DIR [options]
 ```
 
 ## Arguments and options
