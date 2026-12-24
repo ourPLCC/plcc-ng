@@ -2560,25 +2560,25 @@ samples:5:17 RP &#39;)&#39;
 <p>Expected output:</p>
 <div class="highlight"><pre><span></span><code>Prog
   WholeExp
-    WHOLE &#39;3&#39; [-:1:1]
+    WHOLE &#39;3&#39; [samples:1:1]
 Prog
   SubExp
     WholeExp
-      WHOLE &#39;3&#39; [-:3:3]
+      WHOLE &#39;3&#39; [samples:3:3]
     WholeExp
-      WHOLE &#39;2&#39; [-:3:5]
+      WHOLE &#39;2&#39; [samples:3:5]
 Prog
   SubExp
     SubExp
       WholeExp
-        WHOLE &#39;4&#39; [-:5:5]
+        WHOLE &#39;4&#39; [samples:5:5]
       WholeExp
-        WHOLE &#39;1&#39; [-:5:7]
+        WHOLE &#39;1&#39; [samples:5:7]
     SubExp
       WholeExp
-        WHOLE &#39;3&#39; [-:5:13]
+        WHOLE &#39;3&#39; [samples:5:13]
       WholeExp
-        WHOLE &#39;2&#39; [-:5:15]
+        WHOLE &#39;2&#39; [samples:5:15]
 </code></pre></div>
 <h3 id="interpreter">Interpreter</h3>
 <div class="highlight"><pre><span></span><code>plcc-rep<span class="w"> </span>-s<span class="w"> </span>subtract.plcc<span class="w"> </span>samples
