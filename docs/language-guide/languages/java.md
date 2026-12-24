@@ -96,7 +96,7 @@ All generated classes are in the same package, so sibling classes are accessible
 
 | Kind | Where injected | Typical use |
 | --- | --- | --- |
-| `top` | Top of the file, before the class | Package declarations |
+| `top` | Top of the file, before the imports | File header comments |
 | `import` | Import section | `import` statements |
 | `class` | Class declaration line | `implements` clauses, additional `extends` |
 | `init` | Constructor body, after field assignments | Initialize extra instance state |
@@ -104,6 +104,8 @@ All generated classes are in the same package, so sibling classes are accessible
 | `file` | Replaces the entire file | Standalone helper classes |
 
 `body` is the default when no kind is given (plain `ClassName` with no colon).
+
+Package declarations are not supported: all generated classes must stay in the same (default) package.
 
 ### Example
 

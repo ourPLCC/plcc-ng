@@ -1,4 +1,5 @@
-{% for frag in import_fragments %}{{ frag.body }}
+{% for frag in top_fragments %}{{ frag.body }}
+{% endfor %}{% for frag in import_fragments %}{{ frag.body }}
 {% endfor %}
 import java.util.List;
 import java.util.Map;
