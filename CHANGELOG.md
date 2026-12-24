@@ -1,6 +1,26 @@
 # CHANGELOG
 
 
+## v2.0.10 (2026-12-24)
+
+### Bug Fixes
+
+- **diagram**: Draw a **= separator only between items
+  ([`9ec6bc7`](https://github.com/ourPLCC/plcc-ng/commit/9ec6bc7dccce27b031a391f25d718862202406ae))
+
+The syntax diagram for `<List> **= <NUM> +COMMA` showed a COMMA after every NUM, including the last,
+  so it accepted `1,2,3,` and rejected `1,2,3`.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **specs**: Design separators in syntax diagrams
+  ([`3948220`](https://github.com/ourPLCC/plcc-ng/commit/3948220554e6fc682bdcf5d1787e7dd13e9efab3))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.9 (2026-12-24)
 
 ### Bug Fixes
