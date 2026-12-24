@@ -76,6 +76,7 @@ def main(argv=None):
         frags = fragments_by_class.get(cls['name'], [])
         content = class_template.render(
             cls=cls,
+            top_fragments=[f for f in frags if f['kind'] == 'top'],
             import_fragments=[f for f in frags if f['kind'] == 'import'],
             class_fragments=[f for f in frags if f['kind'] == 'class'],
             init_fragments=[f for f in frags if f['kind'] == 'init'],

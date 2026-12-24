@@ -203,6 +203,19 @@ def test_import_fragment_appears_at_top(tmp_path, monkeypatch):
     assert 'import java.util.ArrayList;' in program_java
 
 
+@pytest.mark.parametrize('class_name', ['Program', 'Expr'])
+def test_top_fragment_appears_before_import_fragment(tmp_path, monkeypatch, class_name):
+    model = _trivial_model()
+    model['semantic_sections'][0]['fragments'] += [
+        {"class_name": class_name, "kind": "import", "body": "import java.util.ArrayList;"},
+        {"class_name": class_name, "kind": "top", "body": "// Author: A. Student"},
+    ]
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    run_main([f'--output={tmp_path}'])
+    java = (tmp_path / f'{class_name}.java').read_text()
+    assert java.startswith('// Author: A. Student\nimport java.util.ArrayList;\n')
+
+
 def test_init_fragment_appears_inside_constructor(tmp_path, monkeypatch):
     model = _trivial_model()
     model['semantic_sections'][0]['fragments'].append(
