@@ -14,6 +14,9 @@ plcc-scan [-v ...] [options] [SOURCE ...]
 |---|---|
 | `SOURCE` | Source files to tokenize. Reads stdin if none given. |
 
+Each `SOURCE` is tokenized separately, so a token cannot span two files.
+To treat several files as one, join them first: `cat f1 f2 | plcc-scan`.
+
 ## Options
 
 | Option | Description |
