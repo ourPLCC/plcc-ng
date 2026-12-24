@@ -44,7 +44,7 @@ class ParseHandler:
         self.had_error = False
 
     def feed(self, content, source, eof=False):
-        items = self._pipeline.run(content, eof)
+        items = self._pipeline.run(content, eof, source=source)
         if items is None:
             return b"" if eof else content
         dispatch, remainder = split_committed(items, content, eof)

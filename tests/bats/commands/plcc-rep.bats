@@ -104,3 +104,14 @@ SPEC
     [[ "$output" != *"Fix the errors"* ]]
     [[ "$stderr" != *"Fix the errors"* ]]
 }
+
+@test "plcc-rep names the source file in parse errors" {
+    echo '@' > input
+    run plcc-rep input
+    [[ "$output" == *" input:1:1: error:"* ]]
+}
+
+@test "plcc-rep reports stdin parse errors as '-'" {
+    run bash -c "echo '@' | plcc-rep"
+    [[ "$output" == *" -:1:1: error:"* ]]
+}
