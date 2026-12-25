@@ -1,6 +1,6 @@
 import pytest
 
-from plcc.lang.records import interpreter_record_text
+from plcc.lang.records import INTERPRETER_RECORD_KINDS, interpreter_record_text
 
 
 def test_result_text_is_value():
@@ -57,3 +57,14 @@ def test_unknown_kind_raises():
 def test_runtime_error_non_string_fields_are_shown_as_text():
     record = {"kind": "runtime_error", "type": "Error", "message": 42}
     assert interpreter_record_text(record) == "Runtime error: Error: 42"
+
+
+def test_record_kinds():
+    assert INTERPRETER_RECORD_KINDS == {
+        "result", "error", "runtime_error", "specification_error",
+    }
+
+
+@pytest.mark.parametrize("kind", sorted(INTERPRETER_RECORD_KINDS))
+def test_every_record_kind_has_text(kind):
+    interpreter_record_text({"kind": kind})  # must not raise
