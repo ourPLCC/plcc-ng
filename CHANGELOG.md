@@ -1,6 +1,40 @@
 # CHANGELOG
 
 
+## v2.0.13 (2026-12-25)
+
+### Bug Fixes
+
+- **lang**: Reject hooks on classes that cannot take them
+  ([`4e7aee4`](https://github.com/ourPLCC/plcc-ng/commit/4e7aee479a91d2b74d9432cdf00a10e640567a33))
+
+The emitters dropped init on an abstract class (Java, JavaScript) and any hook on a name not in the
+  grammar (Java, JavaScript, Python). A file hook on a grammar class went in the class body. All are
+  now errors.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **spec**: Reject unknown hook names
+  ([`f426730`](https://github.com/ourPLCC/plcc-ng/commit/f426730a1393aeac9d4b283d0c5b3dfb16548ca6))
+
+A misspelled hook name, such as Prog:imprt, was accepted and its block put in the class body or, for
+  a name not in the grammar, a separate file.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **language-guide**: Say which hooks are errors on which classes
+  ([`8ad3104`](https://github.com/ourPLCC/plcc-ng/commit/8ad31046d1dbb92598694f56c2174438e8ae02c4))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **specs**: Design rejecting misplaced hooks
+  ([`712a509`](https://github.com/ourPLCC/plcc-ng/commit/712a509bf92bb7ada3bb1ccb393ffeb766383a60))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.12 (2026-12-25)
 
 ### Bug Fixes
