@@ -2656,7 +2656,7 @@ not separate files.</p>
 </tbody>
 </table>
 <p><code>body</code> is the default when no kind is given (plain <code>ModuleName</code> with no colon).</p>
-<p>Haskell has no <code>init</code> or <code>class</code> hook — there is no constructor body to inject into, and no class declaration line.</p>
+<p>Haskell has no <code>init</code> or <code>class</code> hook — there is no constructor body to inject into, and no class declaration line. Using either is an error.</p>
 <p><strong>Fragment class names must be module names</strong> — the abstract rule name (<code>Op</code>) or a lone concrete name (<code>Prog</code>), never a concrete alternative name (<code>AddOp</code>, <code>SubOp</code>). Using a concrete alternative name produces a fatal error:</p>
 <div class="highlight"><pre><span></span><code>plcc-haskell-emit: fragment tagged &#39;AddOp&#39;: AddOp is a concrete alternative of Op.
 In Haskell, concrete alternatives are constructors inside their abstract rule&#39;s module.
@@ -2750,7 +2750,7 @@ import OtherModule
 <ul>
 <li>Requires GHC 9.4 or later and cabal 3.0 or later on <code>PATH</code>.</li>
 <li>Fragment class names must be module names (abstract rules or lone concretes) — using a concrete alternative name is a fatal error.</li>
-<li>No <code>init</code> or <code>class</code> fragment hooks.</li>
+<li>No <code>init</code> or <code>class</code> fragment hooks; using either is an error.</li>
 <li>Generated files are overwritten on every emit run — do not edit them directly.</li>
 <li>One module per abstract rule: all concrete alternatives share the abstract rule's <code>.hs</code> file.</li>
 <li>A field name that becomes a Haskell reserved word (e.g. <code>type</code>, <code>data</code>, <code>where</code>) is rejected by <code>plcc-haskell-emit</code> — rename the capture. See <a href="../../syntactic/#reserved-words">Reserved words</a> for details.</li>
