@@ -1,6 +1,33 @@
 # CHANGELOG
 
 
+## v2.0.12 (2026-12-25)
+
+### Bug Fixes
+
+- **haskell**: Reject the unsupported class and init hooks
+  ([`8636b5a`](https://github.com/ourPLCC/plcc-ng/commit/8636b5ae211dd2ad13378dcd6a9261acb000b22b))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **javascript**: Reject the unsupported class hook
+  ([`f419ce9`](https://github.com/ourPLCC/plcc-ng/commit/f419ce95cddadecbe5f27644ec4d3ef0cca42749))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **lang**: Add a check for unsupported hooks
+  ([`386fee2`](https://github.com/ourPLCC/plcc-ng/commit/386fee27d74c8ebf13923ebccb51b465fe76cc30))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **specs**: Design rejecting unsupported hooks
+  ([`60708c2`](https://github.com/ourPLCC/plcc-ng/commit/60708c2d5e436736507e1c2a1b9a568aab3bcdd0))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.11 (2026-12-24)
 
 ### Bug Fixes
