@@ -90,9 +90,9 @@ Fragments inject code at specific locations in the generated file. Use `ClassNam
 | `import` | After generated `require` lines, before the class | Additional `require` calls |
 | `init` | Inside the constructor, after field assignments | Initialize extra instance state |
 | `body` | Inside the class body | Methods |
-| `file` | Replaces the entire file | Standalone helper modules |
+| `file` | A separate file, written verbatim; only for names that are not in the grammar | Standalone helper modules |
 
-`body` is the default when no kind is given (plain `ClassName` with no colon).
+`body` is the default when no kind is given (plain `ClassName` with no colon). For a name that is not in the grammar, the default is `file`, and any of `top`, `import`, or `init` is an error. Using `init` on an abstract class is also an error, because abstract classes have no generated constructor.
 
 JavaScript has no `class` hook. JavaScript classes do not support interface declarations or multiple inheritance, so there is nothing to inject into the class declaration line. Using one is an error.
 
@@ -230,5 +230,5 @@ No build step is required — Node.js does not need a compilation step, so `plcc
 
 - Use `console.error(...)` for debug output. The runtime reads `_run()`'s return value and passes it to `plcc-rep` via stdout; writing to stdout from inside `_run()` will corrupt the output.
 - `this.left.lexeme` is always a string. Use `parseInt(this.left.lexeme)` or `parseFloat(this.left.lexeme)` to get a numeric value.
-- Abstract classes (`Op` in the quick reference example) are never instantiated. You cannot add a constructor to them via fragments.
+- Abstract classes (`Op` in the quick reference example) are never instantiated. You cannot add a constructor to them via fragments; using `init` on one is an error.
 - The arbno field name is always `<lowerCasedSymbol>List`. For `<Prog> **= <Expr>`, the field is `this.exprList`.
