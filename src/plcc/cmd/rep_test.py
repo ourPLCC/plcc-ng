@@ -614,3 +614,8 @@ _DEEP = '{"a":' * 20000 + '1' + '}' * 20000  # json raises RecursionError
 def test_stray_text_json_refuses_to_parse(stray, ending, capsys):
     _read((stray + ending).encode() + _RESULT)
     assert capsys.readouterr().out == stray + "\n42\n"
+
+
+def test_partial_line_before_record_with_windows_line_ending(capsys):
+    _read(b'7' + _RESULT.replace(b'\n', b'\r\n'))
+    assert capsys.readouterr().out == "7\n42\n"

@@ -210,6 +210,7 @@ def _split_trailing_record(line):
     Runtimes write each record as one complete line, so text a semantic
     action printed without a newline can only come before the record.
     """
+    line = line.rstrip()  # a record may end in \r\n
     last_kind = line.rfind('"kind"')
     if last_kind == -1 or not line.endswith('}'):
         return None
