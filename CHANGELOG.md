@@ -1,6 +1,46 @@
 # CHANGELOG
 
 
+## v2.0.14 (2026-12-25)
+
+### Bug Fixes
+
+- **rep**: Keep the session alive on stray text json cannot parse
+  ([`8eb8db9`](https://github.com/ourPLCC/plcc-ng/commit/8eb8db9a7e19787fc774a0831ee5852ec9d3343e))
+
+A very long number or very deep nesting in stray text raised an uncaught ValueError or
+  RecursionError.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **rep**: Show output that lacks a trailing newline instead of hanging
+  ([`8f9796b`](https://github.com/ourPLCC/plcc-ng/commit/8f9796be43de0f6fa901d0856e30289ff3cfc7e5))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **rep**: Split stray text from records that end in CRLF
+  ([`12210a8`](https://github.com/ourPLCC/plcc-ng/commit/12210a8ed92cc890e9f7799ef2785abf5e3b9359))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **cli**: Describe stray interpreter output for extension authors
+  ([`45a680b`](https://github.com/ourPLCC/plcc-ng/commit/45a680bf364e8421d06307e697d89532e6fce812))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **language-guide**: Describe how plcc-rep shows stray output
+  ([`2bcc18c`](https://github.com/ourPLCC/plcc-ng/commit/2bcc18c5380d72f9e439004645fc5700c3049977))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **spec**: Design partial stdout line handling in plcc-rep
+  ([`abe468f`](https://github.com/ourPLCC/plcc-ng/commit/abe468fe3cfefacd358392b0aa1e615497810921))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.13 (2026-12-25)
 
 ### Bug Fixes
