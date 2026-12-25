@@ -115,3 +115,44 @@ SPEC
     run bash -c "echo '@' | plcc-rep"
     [[ "$output" == *" -:1:1: error:"* ]]
 }
+
+@test "plcc-rep shows Python output that lacks a trailing newline" {
+    cat > partial.plcc <<'SPEC'
+token NUM '\d+'
+skip WS '\s+'
+%
+<Program> ::= <NUM:num>
+%
+Python
+Program
+%%%
+def _run(self):
+    print("7", end="")
+    return "42"
+%%%
+SPEC
+    run --separate-stderr bash -c "printf '1\n2\n' | timeout 30 plcc-rep -s partial.plcc"
+    [ "$status" -eq 0 ]
+    [ "$output" = $'7\n42\n7\n42' ]
+}
+
+@test "plcc-rep shows JavaScript output that lacks a trailing newline" {
+    cat > partial.plcc <<'SPEC'
+token NUM '\d+'
+skip WS '\s+'
+%
+<Program> ::= <NUM:num>
+%
+JavaScript
+Program
+%%%
+_run() {
+    process.stdout.write("7");
+    return "42";
+}
+%%%
+SPEC
+    run --separate-stderr bash -c "printf '1\n2\n' | timeout 30 plcc-rep -s partial.plcc"
+    [ "$status" -eq 0 ]
+    [ "$output" = $'7\n42\n7\n42' ]
+}

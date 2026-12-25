@@ -6,6 +6,9 @@ records to a person shows the same text.
 
 _SPECIFICATION_ADVICE = "Fix the errors in your specification and re-run."
 
+INTERPRETER_RECORD_KINDS = frozenset(
+    {'result', 'error', 'runtime_error', 'specification_error'})
+
 
 def _label(prefix, record):
     parts = [prefix]

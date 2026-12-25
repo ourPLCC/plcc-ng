@@ -507,3 +507,98 @@ def test_rep_help_says_files_replace_interactive_mode():
     assert "Source files to evaluate." in source
     assert "Omit, or pass -, to enter interactive mode." in source
     assert "before" not in source
+
+
+_RESULT = b'{"kind": "result", "value": "42"}\n'
+
+
+def _read(response, verbose_format="text", times=1):
+    interp = _make_interpreter(response)
+    interp.poll = lambda: 0  # a missed record exits instead of blocking
+    for _ in range(times):
+        _rep_module._read_response(interp.stdout, interp, verbose_format)
+
+
+def test_partial_line_before_result(capsys):
+    _read(b'7' + _RESULT)
+    assert capsys.readouterr().out == "7\n42\n"
+
+
+def test_partial_line_keeps_whitespace(capsys):
+    _read(b' 7 ' + _RESULT)
+    assert capsys.readouterr().out == " 7 \n42\n"
+
+
+def test_several_stray_lines_last_partial(capsys):
+    _read(b'a\nb' + _RESULT)
+    assert capsys.readouterr().out == "a\nb\n42\n"
+
+
+def test_partial_line_with_braces(capsys):
+    _read(b'{x} {"' + _RESULT)
+    assert capsys.readouterr().out == '{x} {"\n42\n'
+
+
+def test_partial_line_with_json_object(capsys):
+    _read(b'{"a": 1}' + _RESULT)
+    assert capsys.readouterr().out == '{"a": 1}\n42\n'
+
+
+def test_partial_line_with_open_json(capsys):
+    _read(b'{"x":' + _RESULT)
+    assert capsys.readouterr().out == '{"x":\n42\n'
+
+
+def test_result_value_containing_record_json(capsys):
+    value = '{"kind": "result", "value": "x"}'
+    record = _json.dumps({"kind": "result", "value": value}).encode() + b"\n"
+    _read(b'7' + record)
+    assert capsys.readouterr().out == '7\n' + value + '\n'
+
+
+def test_nested_record_is_stray(capsys):
+    stray = '[{"kind": "result", "value": "x"}]\n'
+    _read(stray.encode() + _RESULT)
+    assert capsys.readouterr().out == stray + "42\n"
+
+
+def test_unknown_trailing_kind_is_stray(capsys):
+    stray = '7{"kind": "zap"}\n'
+    _read(stray.encode() + _RESULT)
+    assert capsys.readouterr().out == stray + "42\n"
+
+
+@pytest.mark.parametrize("kind", ["error", "runtime_error"])
+def test_partial_line_before_error_kinds(kind, capsys):
+    record = _json.dumps({"kind": kind, "type": "T", "message": "boom"})
+    _read(b'7' + record.encode() + b"\n")
+    out, err = capsys.readouterr()
+    assert out.startswith("7\n")
+    assert "boom" in out + err
+
+
+def test_partial_line_before_specification_error(capsys):
+    with pytest.raises(SystemExit) as exc_info:
+        _read(b'7' + _specification_error_record("boom"))
+    assert exc_info.value.code == 1
+    out, err = capsys.readouterr()
+    assert out.startswith("7\n")
+    assert "Specification error: ValueError: boom" in out + err
+
+
+def test_partial_line_json_format(capsys):
+    _read(b'7' + _RESULT, verbose_format="json")
+    stray, record = capsys.readouterr().out.splitlines()
+    assert stray == "7"
+    assert _json.loads(record) == {"kind": "result", "value": "42"}
+
+
+def test_partial_line_does_not_consume_next_response(capsys):
+    _read(b'7' + _RESULT + b'8' + _RESULT, times=2)
+    assert capsys.readouterr().out == "7\n42\n8\n42\n"
+
+
+def test_trailing_kind_that_is_not_a_string_is_stray(capsys):
+    stray = '7{"kind": []}\n'
+    _read(stray.encode() + _RESULT)
+    assert capsys.readouterr().out == stray + "42\n"

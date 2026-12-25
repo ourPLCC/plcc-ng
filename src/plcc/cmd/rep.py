@@ -12,7 +12,7 @@ from plcc.version import get_version
 from plcc.build import OUTPUT_DIR
 from plcc.build.spec import read_spec
 from plcc.cmd.spec import SPEC_OPTION, validate_spec_flag, spec_flag_for_child
-from plcc.lang.records import interpreter_record_text
+from plcc.lang.records import INTERPRETER_RECORD_KINDS, interpreter_record_text
 from .pipeline import TreePipeline, print_parse_error, split_committed
 from .output import print_banner, print_user_error
 from .source_runner import SourceRunner
@@ -174,16 +174,52 @@ def _read_response(stdout, interpreter, verbose_format):
             print('plcc-rep: interpreter exited unexpectedly', file=sys.stderr)
             sys.exit(1)
         line = raw.decode('utf-8', errors='replace').rstrip('\n')
-        try:
-            record = json.loads(line)
-        except json.JSONDecodeError:
-            print(line)
-            continue
-        if not isinstance(record, dict) or 'kind' not in record:
-            print(line)
-            continue
+        record = _parse_record(line)
+        if record is None:
+            split = _split_trailing_record(line)
+            if split is None:
+                print(line)
+                continue
+            stray, record = split
+            print(stray)
         _render_record(record, verbose_format)
         return
+
+
+def _parse_record(line):
+    try:
+        record = json.loads(line)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(record, dict) or 'kind' not in record:
+        return None
+    return record
+
+
+def _split_trailing_record(line):
+    """Split a line into the text before its record, and the record.
+
+    Return None if the line does not end in a record of a known kind.
+
+    Runtimes write each record as one complete line, so text a semantic
+    action printed without a newline can only come before the record.
+    """
+    if not line.endswith('}'):
+        return None
+    decoder = json.JSONDecoder()
+    start = line.find('{')
+    while start != -1:
+        try:
+            record, end = decoder.raw_decode(line, start)
+        except json.JSONDecodeError:
+            pass
+        else:
+            kind = record.get('kind')
+            if (end == len(line) and isinstance(kind, str)
+                    and kind in INTERPRETER_RECORD_KINDS):
+                return line[:start], record
+        start = line.find('{', start + 1)
+    return None
 
 
 def _wait_for_ready(interpreter):
