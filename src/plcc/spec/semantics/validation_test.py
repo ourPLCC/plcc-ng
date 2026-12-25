@@ -1,8 +1,11 @@
+import pytest
+
 from .. import rough
 from .InvalidClassNameError import InvalidClassNameError
 from .parse_semantic_spec import parse_semantic_spec
 from .UndefinedBlockError import UndefinedBlockError
 from .UndefinedTargetLocatorError import UndefinedTargetLocatorError
+from .UnknownHookError import UnknownHookError
 from .validation import validate_semantic_spec
 
 
@@ -110,3 +113,24 @@ def parse(string):
     rough_, errors = rough.parseRough(string)
     spec =  parse_semantic_spec(rough_)
     return spec
+
+
+@pytest.mark.parametrize('hook', ['top', 'import', 'class', 'init', 'body', 'file'])
+def test_known_hooks_give_no_errors(hook):
+    assert validate_semantic_spec(parse(f'%\nJava\nProg:{hook}\n%%%\n%%%\n')) == []
+
+
+def test_unknown_hook_error_points_at_the_hook_and_lists_the_known_ones():
+    errors = validate_semantic_spec(parse('%\nJava\nProg:imprt # typo\n%%%\n%%%\n'))
+    assert [type(e) for e in errors] == [UnknownHookError]
+    assert errors[0].line.string.startswith('Prog:imprt')
+    assert errors[0].column == 6
+    assert errors[0].message == (
+        "unknown hook 'imprt' — must be one of: top, import, class, init, body, file"
+    )
+
+
+def test_every_unknown_hook_is_reported():
+    errors = validate_semantic_spec(
+        parse('%\nJava\nProg:imprt\n%%%\n%%%\nHelper:foo\n%%%\n%%%\n'))
+    assert [type(e) for e in errors] == [UnknownHookError, UnknownHookError]

@@ -5,6 +5,9 @@ from .InvalidClassNameError import InvalidClassNameError
 from .SemanticSpec import SemanticSpec
 from .UndefinedBlockError import UndefinedBlockError
 from .UndefinedTargetLocatorError import UndefinedTargetLocatorError
+from .UnknownHookError import UnknownHookError
+
+KNOWN_HOOKS = ('top', 'import', 'class', 'init', 'body', 'file')
 
 
 def validate_semantic_spec(semanticSpec: SemanticSpec):
@@ -28,11 +31,19 @@ class SemanticValidator:
             self._appendUndefinedTargetLocatorError(codeFragment)
         else:
             self._checkTargetLocatorClassName(codeFragment)
+            self._checkTargetLocatorHook(codeFragment)
         self._checkUndefinedBlock(codeFragment)
 
     def _checkTargetLocatorClassName(self, codeFragment: CodeFragment):
         if not re.match(r'^[A-Z][A-Za-z0-9_]*$', codeFragment.targetLocator.className):
             self.errorList.append(InvalidClassNameError(codeFragment.targetLocator.line))
+
+    def _checkTargetLocatorHook(self, codeFragment: CodeFragment):
+        locator = codeFragment.targetLocator
+        if locator.modifier is not None and locator.modifier not in KNOWN_HOOKS:
+            column = len(locator.className) + 2
+            self.errorList.append(
+                UnknownHookError(locator.line, column, locator.modifier, KNOWN_HOOKS))
 
     def _checkUndefinedBlock(self, codeFragment: CodeFragment):
         if codeFragment.block == None:
