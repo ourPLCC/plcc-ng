@@ -1,6 +1,7 @@
 import enum
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -186,10 +187,15 @@ def _read_response(stdout, interpreter, verbose_format):
         return
 
 
+_OBJECT_START = re.compile(r'\{\s*"')
+
+
 def _parse_record(line):
     try:
         record = json.loads(line)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
+        # Not only JSONDecodeError: json raises a plain ValueError for a very
+        # long integer, and RecursionError for very deep nesting.
         return None
     if not isinstance(record, dict) or 'kind' not in record:
         return None
@@ -204,21 +210,26 @@ def _split_trailing_record(line):
     Runtimes write each record as one complete line, so text a semantic
     action printed without a newline can only come before the record.
     """
-    if not line.endswith('}'):
+    last_kind = line.rfind('"kind"')
+    if last_kind == -1 or not line.endswith('}'):
         return None
     decoder = json.JSONDecoder()
-    start = line.find('{')
-    while start != -1:
+    # Only one object can end the line. Searching from the right, starting at
+    # the last "kind", finds it without first parsing everything before it.
+    starts = [m.start() for m in _OBJECT_START.finditer(line, 0, last_kind + 1)]
+    for start in reversed(starts):
         try:
             record, end = decoder.raw_decode(line, start)
-        except json.JSONDecodeError:
-            pass
-        else:
+        except RecursionError:
+            # Any object further left that reached the end would hold this one.
+            return None
+        except ValueError:
+            continue
+        if end == len(line):
             kind = record.get('kind')
-            if (end == len(line) and isinstance(kind, str)
-                    and kind in INTERPRETER_RECORD_KINDS):
+            if isinstance(kind, str) and kind in INTERPRETER_RECORD_KINDS:
                 return line[:start], record
-        start = line.find('{', start + 1)
+            return None
     return None
 
 

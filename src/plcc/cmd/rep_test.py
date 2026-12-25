@@ -602,3 +602,15 @@ def test_trailing_kind_that_is_not_a_string_is_stray(capsys):
     stray = '7{"kind": []}\n'
     _read(stray.encode() + _RESULT)
     assert capsys.readouterr().out == stray + "42\n"
+
+
+_BIG = '1' * 5000  # json refuses integers this long with a plain ValueError
+_DEEP = '{"a":' * 20000 + '1' + '}' * 20000  # json raises RecursionError
+
+
+@pytest.mark.parametrize("stray", [_BIG, 'x{"a":' + _BIG + '}', _DEEP, 'x' + _DEEP],
+                         ids=["big", "x-big", "deep", "x-deep"])
+@pytest.mark.parametrize("ending", ["", "\n"], ids=["partial", "whole"])
+def test_stray_text_json_refuses_to_parse(stray, ending, capsys):
+    _read((stray + ending).encode() + _RESULT)
+    assert capsys.readouterr().out == stray + "\n42\n"
