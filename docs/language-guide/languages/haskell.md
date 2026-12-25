@@ -87,9 +87,9 @@ Fragments inject code at specific locations in the generated `.hs` file. Use `Mo
 | `top` | Before the `module` line | Language pragmas (`{-# LANGUAGE ... #-}`) |
 | `import` | After auto-generated imports | Additional `import` statements |
 | `body` | Module body, after the `FromJSON` instance | Top-level function definitions |
-| `file` | Replaces the entire file | Standalone helper modules |
+| `file` | A separate file, written verbatim; only for names that are not in the grammar | Standalone helper modules |
 
-`body` is the default when no kind is given (plain `ModuleName` with no colon).
+`body` is the default when no kind is given (plain `ModuleName` with no colon). For a name that is not in the grammar, the default is `file`, and `top` or `import` is an error.
 
 Haskell has no `init` or `class` hook — there is no constructor body to inject into, and no class declaration line. Using either is an error.
 

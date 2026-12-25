@@ -283,3 +283,31 @@ p.write_text(json.dumps(s))
     [ -f "plcc-ng/.spec" ]
     [[ "$(cat plcc-ng/.spec)" == "bad.plcc" ]]
 }
+
+# ── Unknown hook names ─────────────────────────────────────────────────────────
+
+@test "plcc-make rejects an unknown hook name on any class and shows the line" {
+    cat > spec.plcc <<'SPEC'
+token NUM '\d+'
+%
+<Prog> ::= <NUM>
+%
+Python
+Prog:imprt
+%%%
+import re
+%%%
+Helper:foo
+%%%
+x = 1
+%%%
+SPEC
+    run --separate-stderr plcc-make
+    [ "$status" -ne 0 ]
+    [[ "$stderr" == *"spec.plcc:6:6"* ]]
+    [[ "$stderr" == *"Prog:imprt"* ]]
+    [[ "$stderr" == *"unknown hook 'imprt'"* ]]
+    [[ "$stderr" == *"Helper:foo"* ]]
+    [[ "$stderr" == *"unknown hook 'foo'"* ]]
+    [ ! -e plcc-ng/Python ]
+}

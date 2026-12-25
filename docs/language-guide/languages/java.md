@@ -101,9 +101,9 @@ All generated classes are in the same package, so sibling classes are accessible
 | `class` | Class declaration line | `implements` clauses, additional `extends` |
 | `init` | Constructor body, after field assignments | Initialize extra instance state |
 | `body` | Class body | Methods, static fields |
-| `file` | Replaces the entire file | Standalone helper classes |
+| `file` | A separate file, written verbatim; only for names that are not in the grammar | Standalone helper classes |
 
-`body` is the default when no kind is given (plain `ClassName` with no colon).
+`body` is the default when no kind is given (plain `ClassName` with no colon). For a name that is not in the grammar, the default is `file`, and any of `top`, `import`, `class`, or `init` is an error. Using `init` on an abstract class is also an error, because abstract classes have no generated constructor.
 
 Package declarations are not supported: all generated classes must stay in the same (default) package.
 

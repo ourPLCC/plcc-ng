@@ -84,16 +84,25 @@ ClassName:hook
 | `import` | File-level import section |
 | `class` | Class declaration line (extend/implement) |
 | `init` | Constructor / initializer |
+| `body` | Class body; the default when no hook is given |
+| `file` | A separate file, for a [standalone class](#adding-standalone-classes) |
 
 Supported hooks and their exact placement vary by language. See your language's
 page for the full list and any language-specific restrictions.
+
+A hook that cannot take effect is an error:
+
+- a hook name that is not in this table, such as the misspelling `Prog:imprt`
+- `top`, `import`, `class`, or `init` on a name that is not in the grammar
+- `file` on a class that is in the grammar
 
 ## Adding standalone classes
 
 You can create a file that is not derived from a grammar nonterminal.
 Name a class that does not appear in the grammar and follow it with a `%%%`
 block; plcc-ng writes the block's content verbatim to a file named after
-the class.
+the class. You can also write the name with the `file` hook, as in
+`Helper:file`.
 
 ## Choose your language
 

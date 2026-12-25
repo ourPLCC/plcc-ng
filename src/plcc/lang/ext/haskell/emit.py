@@ -18,6 +18,7 @@ from pathlib import Path
 from plcc.cli import parse_args
 
 from plcc.verbose import VerboseContext, VERBOSE_OPTIONS
+from plcc.lang.misplaced_hooks import reject_misplaced_hooks
 from plcc.lang.reserved_words import reject_reserved_field_names
 from plcc.lang.unsupported_hooks import reject_unsupported_hooks
 from .validate import validate_fragments
@@ -51,6 +52,9 @@ def emit(model, output_dir):
     section = _find_haskell_section(model)
     all_frags = section.get('fragments', []) if section else []
     reject_unsupported_hooks(all_frags, 'Haskell', _UNSUPPORTED_HOOKS, stage='plcc-haskell-emit')
+    # validate_fragments reports the other hooks, with the valid module names.
+    file_frags = [f for f in all_frags if f['kind'] == 'file']
+    reject_misplaced_hooks(file_frags, classes, stage='plcc-haskell-emit')
 
     output_dir.mkdir(parents=True, exist_ok=True)
     modules = _group_modules(classes)

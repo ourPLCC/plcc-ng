@@ -85,9 +85,9 @@ Without explicit `:name` on a RHS symbol, the field name is derived from the sym
 | `class` | Class declaration line | Additional base classes (multiple inheritance) |
 | `init` | `__init__` body, after field assignments | Initialize extra instance state |
 | `body` | Class body | Methods, class variables |
-| `file` | Replaces the entire file | Standalone helper modules |
+| `file` | A separate file, written verbatim; only for names that are not in the grammar | Standalone helper modules |
 
-`body` is the default when no kind is given (plain `ClassName` with no colon).
+`body` is the default when no kind is given (plain `ClassName` with no colon). For a name that is not in the grammar, the default is `file`, and any of `top`, `import`, `class`, or `init` is an error.
 
 ### Example
 

@@ -19,6 +19,7 @@ import jinja2
 from plcc.cli import parse_args
 
 from plcc.verbose import VerboseContext, VERBOSE_OPTIONS
+from plcc.lang.misplaced_hooks import reject_misplaced_hooks
 from plcc.lang.reserved_words import reject_reserved_field_names
 from plcc.lang.unsupported_hooks import reject_unsupported_hooks
 
@@ -61,6 +62,7 @@ def main(argv=None):
     section = _find_javascript_section(model)
     all_frags = section.get('fragments', []) if section else []
     reject_unsupported_hooks(all_frags, 'JavaScript', _UNSUPPORTED_HOOKS, stage='plcc-javascript-emit')
+    reject_misplaced_hooks(all_frags, classes, stage='plcc-javascript-emit', abstract_init=False)
 
     output_dir.mkdir(parents=True, exist_ok=True)
 

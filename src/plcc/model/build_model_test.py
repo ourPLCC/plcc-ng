@@ -539,3 +539,18 @@ def test_semantic_section_language_normalized_to_lowercase():
     }
     model = build_model(spec)
     assert model['semantic_sections'][0]['language'] == 'python'
+
+
+@pytest.mark.parametrize('class_name, modifier, kind', [
+    ('Prog', None, 'body'), ('Prog', 'body', 'body'), ('Prog', 'file', 'file'),
+    ('Helper', None, 'file'), ('Helper', 'body', 'file'), ('Helper', 'file', 'file'),
+])
+def test_fragment_kind_for_body_and_file(class_name, modifier, kind):
+    spec = {
+        "syntax": {"rules": [{"lhs": {"name": "Prog", "altName": None}, "rhsSymbolList": []}]},
+        "semantics": {"language": "Python", "codeFragmentList": [{
+            "targetLocator": {"className": class_name, "modifier": modifier},
+            "block": {"lines": []},
+        }]},
+    }
+    assert build_model(spec)['semantic_sections'][0]['fragments'][0]['kind'] == kind

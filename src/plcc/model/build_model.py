@@ -140,7 +140,7 @@ def _build_fragment(frag, known_class_names):
 
 
 def _compute_kind(modifier, class_name, known_class_names):
-    if modifier in ('top', 'import', 'class', 'init'):
+    if modifier in ('top', 'import', 'class', 'init', 'file'):
         return modifier
     if class_name in known_class_names:
         return 'body'
