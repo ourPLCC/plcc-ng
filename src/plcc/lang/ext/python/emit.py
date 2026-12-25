@@ -19,6 +19,7 @@ import jinja2
 from plcc.cli import parse_args
 
 from plcc.verbose import VerboseContext, VERBOSE_OPTIONS
+from plcc.lang.misplaced_hooks import reject_misplaced_hooks
 from plcc.lang.reserved_words import reject_reserved_field_names
 
 from .reserved_words import RESERVED_WORDS
@@ -53,15 +54,17 @@ def main(argv=None):
     model = json.load(sys.stdin)
     classes = model['classes']
     reject_reserved_field_names(classes, 'python', RESERVED_WORDS, stage='plcc-python-emit')
+    section = _find_python_section(model)
+    all_frags = section.get('fragments', []) if section else []
+    reject_misplaced_hooks(all_frags, classes, stage='plcc-python-emit')
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
     _copy_runtime(output_dir)
 
     start_class_name = model['start'][0].upper() + model['start'][1:]
-    section = _find_python_section(model)
     entry_point = _DEFAULT_ENTRY_POINT
-    fragments_by_class = _group_fragments(section.get('fragments', []) if section else [])
+    fragments_by_class = _group_fragments(all_frags)
 
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(str(Path(__file__).parent / 'templates')),
@@ -87,7 +90,6 @@ def main(argv=None):
 
     (output_dir / '_Start.py').write_text(_START_PY)
 
-    all_frags = section.get('fragments', []) if section else []
     for frag in all_frags:
         if frag['kind'] == 'file':
             (output_dir / f"{frag['class_name']}.py").write_text(frag['body'])

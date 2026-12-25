@@ -249,14 +249,13 @@ def test_body_fragment_appears_after_from_json(monkeypatch, tmp_path):
     assert from_json_pos < body_pos
 
 
-def test_file_fragment_replaces_entire_module(monkeypatch, tmp_path):
+def test_file_fragment_is_written_verbatim(monkeypatch, tmp_path):
+    body = '-- helpers\nmodule Helper where\n'
     model = _model_with_fragments([
-        {'class_name': 'Expr', 'kind': 'file', 'body': '-- custom Expr module\nmodule Expr where\n'}
+        {'class_name': 'Helper', 'kind': 'file', 'body': body}
     ])
     _run_emit(monkeypatch, tmp_path, model)
-    text = (tmp_path / 'Expr.hs').read_text()
-    assert '-- custom Expr module' in text
-    assert 'instance FromJSON Expr' not in text
+    assert (tmp_path / 'Helper.hs').read_text() == body
 
 
 def test_default_run_generated_when_start_has_no_body_fragment(monkeypatch, tmp_path):
@@ -412,3 +411,17 @@ def test_unsupported_hook_on_concrete_alternative_reports_the_hook(tmp_path, mon
     err = capsys.readouterr().err
     assert "has no 'init' hook" in err
     assert 'as the fragment class name instead' not in err
+
+
+@pytest.mark.parametrize('class_name', ['Prog', 'NumExpr'])
+def test_emit_rejects_file_hook_on_grammar_class(tmp_path, monkeypatch, capsys, class_name):
+    model = _model_with_fragments([{'class_name': class_name, 'kind': 'file', 'body': 'X'}])
+    output_dir = tmp_path / 'out'
+    with pytest.raises(SystemExit) as exc_info:
+        _run_emit(monkeypatch, output_dir, model)
+    assert exc_info.value.code == 1
+    assert capsys.readouterr().err == (
+        f"plcc-haskell-emit: error: '{class_name}:file': '{class_name}' is a class "
+        "in the grammar; 'file' is only for names that are not\n"
+    )
+    assert not output_dir.exists()

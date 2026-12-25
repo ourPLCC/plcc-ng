@@ -487,3 +487,25 @@ def test_emit_rejects_class_hook(tmp_path, monkeypatch, capsys):
         "plcc-javascript-emit: error: 'Program:class': JavaScript has no 'class' hook\n"
     )
     assert not output_dir.exists()
+
+
+@pytest.mark.parametrize('class_name, kind, message', [
+    ('Helper', 'import', "'Helper' is not a class in the grammar"),
+    ('ExprRest', 'init', "'ExprRest' is abstract, so it has no generated constructor"),
+    ('Program', 'file',
+     "'Program' is a class in the grammar; 'file' is only for names that are not"),
+])
+def test_emit_rejects_misplaced_hook(tmp_path, monkeypatch, capsys, class_name, kind, message):
+    model = _arith_model()
+    model['semantic_sections'][0]['fragments'] = [
+        {"class_name": class_name, "kind": kind, "body": "X"}
+    ]
+    output_dir = tmp_path / 'out'
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    with pytest.raises(SystemExit) as exc_info:
+        run_main([f'--output={output_dir}'])
+    assert exc_info.value.code == 1
+    assert capsys.readouterr().err == (
+        f"plcc-javascript-emit: error: '{class_name}:{kind}': {message}\n"
+    )
+    assert not output_dir.exists()

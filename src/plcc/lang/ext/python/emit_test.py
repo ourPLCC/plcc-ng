@@ -433,3 +433,34 @@ def test_emit_rejects_field_name_colliding_with_reserved_word(tmp_path, monkeypa
     assert 'plcc-python-emit: error:' in captured.err
     assert "field 'class'" in captured.err
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize('class_name, kind, message', [
+    ('Helper', 'import', "'Helper' is not a class in the grammar"),
+    ('Program', 'file',
+     "'Program' is a class in the grammar; 'file' is only for names that are not"),
+])
+def test_emit_rejects_misplaced_hook(tmp_path, monkeypatch, capsys, class_name, kind, message):
+    model = _arith_model()
+    model['semantic_sections'][0]['fragments'] = [
+        {"class_name": class_name, "kind": kind, "body": "X"}
+    ]
+    output_dir = tmp_path / 'out'
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    with pytest.raises(SystemExit) as exc_info:
+        run_main([f'--output={output_dir}'])
+    assert exc_info.value.code == 1
+    assert capsys.readouterr().err == (
+        f"plcc-python-emit: error: '{class_name}:{kind}': {message}\n"
+    )
+    assert not output_dir.exists()
+
+
+def test_emit_renders_init_hook_on_abstract_class(tmp_path, monkeypatch):
+    model = _arith_model()
+    model['semantic_sections'][0]['fragments'] = [
+        {"class_name": "ExprRest", "kind": "init", "body": "self.seen = 0"}
+    ]
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    run_main([f'--output={tmp_path}'])
+    assert 'self.seen = 0' in (tmp_path / 'ExprRest.py').read_text()
