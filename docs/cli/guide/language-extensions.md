@@ -88,10 +88,11 @@ custom name from `entry_point`):
   `specification_error` for these exceptions still works with `plcc-rep`,
   but `plcc-rep` then ends the session at the first one.
 - The entry-point implementation itself must never write to stdout. Doing
-  so bypasses the JSON envelope entirely. `plcc-rep` echoes unparseable
-  lines as-is, so the stray text surfaces in every verbose format — and
-  under `plcc-rep --verbose-format=json` it lands among the JSON records
-  as a line that is not JSON, breaking consumers that parse the stream.
+  so bypasses the JSON envelope entirely. `plcc-rep` prints the stray
+  text on a line of its own, whether or not the text ends in a newline, and
+  does so in every verbose format: under `plcc-rep --verbose-format=json`
+  it lands among the JSON records as a line that is not JSON, breaking
+  consumers that parse the stream.
 
 This is what lets `plcc-rep --verbose-format=json` show a real, structured
 record for every result, regardless of which language emitted the
