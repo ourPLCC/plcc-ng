@@ -2673,12 +2673,12 @@ public int apply(int left, int right) {
 </tr>
 <tr>
 <td><code>file</code></td>
-<td>Replaces the entire file</td>
+<td>A separate file, written verbatim; only for names that are not in the grammar</td>
 <td>Standalone helper classes</td>
 </tr>
 </tbody>
 </table>
-<p><code>body</code> is the default when no kind is given (plain <code>ClassName</code> with no colon).</p>
+<p><code>body</code> is the default when no kind is given (plain <code>ClassName</code> with no colon). For a name that is not in the grammar, the default is <code>file</code>, and any of <code>top</code>, <code>import</code>, <code>class</code>, or <code>init</code> is an error. Using <code>init</code> on an abstract class is also an error, because abstract classes have no generated constructor.</p>
 <p>Package declarations are not supported: all generated classes must stay in the same (default) package.</p>
 <h3 id="example">Example</h3>
 <div class="highlight"><pre><span></span><code>WholeExp:import

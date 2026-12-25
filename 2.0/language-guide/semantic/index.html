@@ -2523,15 +2523,30 @@ Append the hook name to the class name with a colon:</p>
 <td><code>init</code></td>
 <td>Constructor / initializer</td>
 </tr>
+<tr>
+<td><code>body</code></td>
+<td>Class body; the default when no hook is given</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>A separate file, for a <a href="#adding-standalone-classes">standalone class</a></td>
+</tr>
 </tbody>
 </table>
 <p>Supported hooks and their exact placement vary by language. See your language's
 page for the full list and any language-specific restrictions.</p>
+<p>A hook that cannot take effect is an error:</p>
+<ul>
+<li>a hook name that is not in this table, such as the misspelling <code>Prog:imprt</code></li>
+<li><code>top</code>, <code>import</code>, <code>class</code>, or <code>init</code> on a name that is not in the grammar</li>
+<li><code>file</code> on a class that is in the grammar</li>
+</ul>
 <h2 id="adding-standalone-classes">Adding standalone classes</h2>
 <p>You can create a file that is not derived from a grammar nonterminal.
 Name a class that does not appear in the grammar and follow it with a <code>%%%</code>
 block; plcc-ng writes the block's content verbatim to a file named after
-the class.</p>
+the class. You can also write the name with the <code>file</code> hook, as in
+<code>Helper:file</code>.</p>
 <h2 id="choose-your-language">Choose your language</h2>
 <p>Each language page covers: prerequisites, enabling in a spec, a quick
 reference example, how BNF constructs map to language constructs, supported

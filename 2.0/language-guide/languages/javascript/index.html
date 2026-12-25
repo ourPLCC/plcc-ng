@@ -2658,12 +2658,12 @@ apply(left, right) {
 </tr>
 <tr>
 <td><code>file</code></td>
-<td>Replaces the entire file</td>
+<td>A separate file, written verbatim; only for names that are not in the grammar</td>
 <td>Standalone helper modules</td>
 </tr>
 </tbody>
 </table>
-<p><code>body</code> is the default when no kind is given (plain <code>ClassName</code> with no colon).</p>
+<p><code>body</code> is the default when no kind is given (plain <code>ClassName</code> with no colon). For a name that is not in the grammar, the default is <code>file</code>, and any of <code>top</code>, <code>import</code>, or <code>init</code> is an error. Using <code>init</code> on an abstract class is also an error, because abstract classes have no generated constructor.</p>
 <p>JavaScript has no <code>class</code> hook. JavaScript classes do not support interface declarations or multiple inheritance, so there is nothing to inject into the class declaration line. Using one is an error.</p>
 <h3 id="example">Example</h3>
 <div class="highlight"><pre><span></span><code>Expr:import
@@ -2773,7 +2773,7 @@ const { OtherClass } = require(&#39;./OtherClass&#39;);
 <ul>
 <li>Use <code>console.error(...)</code> for debug output. The runtime reads <code>_run()</code>'s return value and passes it to <code>plcc-rep</code> via stdout; writing to stdout from inside <code>_run()</code> will corrupt the output.</li>
 <li><code>this.left.lexeme</code> is always a string. Use <code>parseInt(this.left.lexeme)</code> or <code>parseFloat(this.left.lexeme)</code> to get a numeric value.</li>
-<li>Abstract classes (<code>Op</code> in the quick reference example) are never instantiated. You cannot add a constructor to them via fragments.</li>
+<li>Abstract classes (<code>Op</code> in the quick reference example) are never instantiated. You cannot add a constructor to them via fragments; using <code>init</code> on one is an error.</li>
 <li>The arbno field name is always <code>&lt;lowerCasedSymbol&gt;List</code>. For <code>&lt;Prog&gt; **= &lt;Expr&gt;</code>, the field is <code>this.exprList</code>.</li>
 </ul>
 

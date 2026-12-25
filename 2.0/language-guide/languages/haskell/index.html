@@ -2650,12 +2650,12 @@ not separate files.</p>
 </tr>
 <tr>
 <td><code>file</code></td>
-<td>Replaces the entire file</td>
+<td>A separate file, written verbatim; only for names that are not in the grammar</td>
 <td>Standalone helper modules</td>
 </tr>
 </tbody>
 </table>
-<p><code>body</code> is the default when no kind is given (plain <code>ModuleName</code> with no colon).</p>
+<p><code>body</code> is the default when no kind is given (plain <code>ModuleName</code> with no colon). For a name that is not in the grammar, the default is <code>file</code>, and <code>top</code> or <code>import</code> is an error.</p>
 <p>Haskell has no <code>init</code> or <code>class</code> hook — there is no constructor body to inject into, and no class declaration line. Using either is an error.</p>
 <p><strong>Fragment class names must be module names</strong> — the abstract rule name (<code>Op</code>) or a lone concrete name (<code>Prog</code>), never a concrete alternative name (<code>AddOp</code>, <code>SubOp</code>). Using a concrete alternative name produces a fatal error:</p>
 <div class="highlight"><pre><span></span><code>plcc-haskell-emit: fragment tagged &#39;AddOp&#39;: AddOp is a concrete alternative of Op.
