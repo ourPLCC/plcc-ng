@@ -2482,10 +2482,10 @@ semantics.</p>
 <p>Returning something other than a string is a specification error, so
 convert explicitly when your semantics produce another type. Do not print
 or write to stdout from inside <code>_run</code> — that bypasses <code>plcc-rep</code>'s result
-protocol. <code>plcc-rep</code> echoes the stray text as-is, so it surfaces in every
-verbose format: under <code>plcc-rep --verbose-format=json</code> it lands among the
-JSON records as a line that is not JSON, breaking any consumer that parses
-the stream.</p>
+protocol. <code>plcc-rep</code> prints the stray text on a line of its own, whether or
+not the text ends in a newline, and does so in every verbose format: under
+<code>plcc-rep --verbose-format=json</code> it lands among the JSON records as a line
+that is not JSON, breaking any consumer that parses the stream.</p>
 <p>Signatures differ by target language — see your language's page below.</p>
 <h2 id="signaling-errors-from-semantics">Signaling errors from semantics</h2>
 <p>When your semantics code needs to report a deliberate error — a type mismatch, a precondition violation, or any condition your language treats as an error — raise a <code>LanguageError</code>. <code>plcc-rep</code> prints the message and gives a fresh prompt; the session continues.</p>
