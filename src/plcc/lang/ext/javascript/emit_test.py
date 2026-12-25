@@ -471,3 +471,19 @@ def test_emit_generated_main_unserializable_exception_fields_still_report(tmp_pa
         {"kind": "result", "value": "3"},
     ]
     assert returncode == 0
+
+
+def test_emit_rejects_class_hook(tmp_path, monkeypatch, capsys):
+    model = _minimal_model()
+    model['semantic_sections'] = [{"language": "javascript", "fragments": [
+        {"class_name": "Program", "kind": "class", "body": "X"}
+    ]}]
+    output_dir = tmp_path / 'out'
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
+    with pytest.raises(SystemExit) as exc_info:
+        run_main([f'--output={output_dir}'])
+    assert exc_info.value.code == 1
+    assert capsys.readouterr().err == (
+        "plcc-javascript-emit: error: 'Program:class': JavaScript has no 'class' hook\n"
+    )
+    assert not output_dir.exists()

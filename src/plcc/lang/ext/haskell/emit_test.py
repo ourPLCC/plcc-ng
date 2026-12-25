@@ -390,3 +390,25 @@ def test_emit_rejects_field_name_colliding_with_reserved_word(tmp_path, monkeypa
     assert 'plcc-haskell-emit: error:' in captured.err
     assert "field 'type'" in captured.err
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize('kind', ['class', 'init'])
+def test_emit_rejects_unsupported_hook(tmp_path, monkeypatch, capsys, kind):
+    model = _model_with_fragments([{'class_name': 'Prog', 'kind': kind, 'body': 'X'}])
+    output_dir = tmp_path / 'out'
+    with pytest.raises(SystemExit) as exc_info:
+        _run_emit(monkeypatch, output_dir, model)
+    assert exc_info.value.code == 1
+    assert capsys.readouterr().err == (
+        f"plcc-haskell-emit: error: 'Prog:{kind}': Haskell has no '{kind}' hook\n"
+    )
+    assert not output_dir.exists()
+
+
+def test_unsupported_hook_on_concrete_alternative_reports_the_hook(tmp_path, monkeypatch, capsys):
+    model = _model_with_fragments([{'class_name': 'NumExpr', 'kind': 'init', 'body': 'X'}])
+    with pytest.raises(SystemExit):
+        _run_emit(monkeypatch, tmp_path / 'out', model)
+    err = capsys.readouterr().err
+    assert "has no 'init' hook" in err
+    assert 'as the fragment class name instead' not in err

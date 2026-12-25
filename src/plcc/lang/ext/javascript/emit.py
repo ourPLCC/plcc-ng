@@ -20,12 +20,14 @@ from plcc.cli import parse_args
 
 from plcc.verbose import VerboseContext, VERBOSE_OPTIONS
 from plcc.lang.reserved_words import reject_reserved_field_names
+from plcc.lang.unsupported_hooks import reject_unsupported_hooks
 
 from .reserved_words import RESERVED_WORDS
 
 __doc__ = __doc__ + VERBOSE_OPTIONS
 
 _DEFAULT_ENTRY_POINT = '_run'
+_UNSUPPORTED_HOOKS = {'class'}
 
 _START_JS = """\
 const { Node } = require('./runtime/base');
@@ -56,15 +58,17 @@ def main(argv=None):
     model = json.load(sys.stdin)
     classes = model['classes']
     reject_reserved_field_names(classes, 'javascript', RESERVED_WORDS, stage='plcc-javascript-emit')
+    section = _find_javascript_section(model)
+    all_frags = section.get('fragments', []) if section else []
+    reject_unsupported_hooks(all_frags, 'JavaScript', _UNSUPPORTED_HOOKS, stage='plcc-javascript-emit')
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
     _copy_runtime(output_dir)
 
     start_class_name = model['start'][0].upper() + model['start'][1:]
-    section = _find_javascript_section(model)
     entry_point = _DEFAULT_ENTRY_POINT
-    fragments_by_class = _group_fragments(section.get('fragments', []) if section else [])
+    fragments_by_class = _group_fragments(all_frags)
 
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(str(Path(__file__).parent / 'templates')),
@@ -89,7 +93,6 @@ def main(argv=None):
 
     (output_dir / '_Start.js').write_text(_START_JS)
 
-    all_frags = section.get('fragments', []) if section else []
     for frag in all_frags:
         if frag['kind'] == 'file':
             (output_dir / f"{frag['class_name']}.js").write_text(frag['body'])
