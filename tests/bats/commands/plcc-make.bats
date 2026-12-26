@@ -311,3 +311,30 @@ SPEC
     [[ "$stderr" == *"unknown hook 'foo'"* ]]
     [ ! -e plcc-ng/Python ]
 }
+
+# ── Code blocks outside the semantic section ───────────────────────────────────
+
+assert_misplaced_block_at() {
+    [ "$status" -ne 0 ]
+    [[ "$stderr" == *"spec.plcc:$1:1: error: code blocks"* ]]
+    [[ "$stderr" == *"belong in the semantic section"* ]]
+    [[ "$stderr" != *"Traceback"* ]]
+}
+
+@test "plcc-make rejects a code block in the lexical section" {
+    printf '%s\n' "token A 'a'" '%%%' 'hi' '%%%' '%' '<p> ::= A' > spec.plcc
+    run --separate-stderr plcc-make
+    assert_misplaced_block_at 2
+}
+
+@test "plcc-make rejects a code block in the syntactic section" {
+    printf '%s\n' "token A 'a'" '%' '<p> ::= A' '%%%' 'hi' '%%%' > spec.plcc
+    run --separate-stderr plcc-make
+    assert_misplaced_block_at 4
+}
+
+@test "plcc-make rejects a code block that starts the syntactic section" {
+    printf '%s\n' "token A 'a'" '%' '%%%' 'hi' '%%%' '<p> ::= A' > spec.plcc
+    run --separate-stderr plcc-make
+    assert_misplaced_block_at 3
+}

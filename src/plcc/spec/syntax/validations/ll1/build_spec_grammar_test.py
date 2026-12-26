@@ -95,7 +95,8 @@ def createGrammarWithSpec(lines):
     return makeSpecGrammar(syntacticSpec)
 
 def makeDivider(string="%", lineNumber=0, file=""):
-    return rough.parseRough([makeLine(string, lineNumber, file)])[0]
+    rough_, _ = rough.parseRough([makeLine(string, lineNumber, file)])
+    return rough_[0]
 
 def makeLine(string, lineNumber=0, file=""):
     return Line(string, lineNumber, file)

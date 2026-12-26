@@ -3,6 +3,8 @@ from re import Match
 from typing import List
 
 from ...lines import Line
+from ..MisplacedBlockError import MisplacedBlockError
+from ..rough import Block, Divider
 from .CapturingSymbol import CapturingSymbol
 from .CapturingTerminal import CapturingTerminal
 from .LhsNonTerminal import LhsNonTerminal
@@ -31,12 +33,15 @@ class SyntacticParser:
             return self._spec, self._errors
         lines = self._removeStartingDivider(self._dividerAndLines)
         for line in lines:
-            self._parseLine(line)
+            if isinstance(line, Block):
+                self._errors.append(MisplacedBlockError(line.lines[0]))
+            else:
+                self._parseLine(line)
         return self._spec, self._errors
 
     def _removeStartingDivider(self, lines):
         lines = self._dividerAndLines
-        if not isinstance(lines[0], Line):
+        if isinstance(lines[0], Divider):
             lines = lines[1:]
         return lines
 
