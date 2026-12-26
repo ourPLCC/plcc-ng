@@ -207,5 +207,5 @@ No build step is required — Python does not need a compilation step, so `plcc-
 
 - Use `sys.stderr.write(...)` (after `import sys`) for debug output so it does not interfere with the output protocol.
 - `self.num.lexeme` is always a string. Use `int(self.num.lexeme)` or `float(self.num.lexeme)` to get a numeric value.
-- Abstract classes have no constructor. You can add methods to them via `body` fragments; subclasses inherit them.
+- Abstract classes (`Op` in the quick reference example) can have methods and state. Add methods via `body` fragments; subclasses inherit them. Initialize state via `init` fragments; they run for every subclass instance, before the subclass's own fields are assigned.
 - The `class` hook enables multiple inheritance. Use it to add a base class: `MyClass:class\n%%%\n, MyMixin\n%%%`.
