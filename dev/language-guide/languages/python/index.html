@@ -2758,7 +2758,7 @@ from .OtherClass import OtherClass
 <ul>
 <li>Use <code>sys.stderr.write(...)</code> (after <code>import sys</code>) for debug output so it does not interfere with the output protocol.</li>
 <li><code>self.num.lexeme</code> is always a string. Use <code>int(self.num.lexeme)</code> or <code>float(self.num.lexeme)</code> to get a numeric value.</li>
-<li>Abstract classes have no constructor. You can add methods to them via <code>body</code> fragments; subclasses inherit them.</li>
+<li>Abstract classes (<code>Op</code> in the quick reference example) can have methods and state. Add methods via <code>body</code> fragments; subclasses inherit them. Initialize state via <code>init</code> fragments; they run for every subclass instance, before the subclass's own fields are assigned.</li>
 <li>The <code>class</code> hook enables multiple inheritance. Use it to add a base class: <code>MyClass:class\n%%%\n, MyMixin\n%%%</code>.</li>
 </ul>
 
