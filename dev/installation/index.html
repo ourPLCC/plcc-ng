@@ -594,6 +594,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#windows-and-onedrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows and OneDrive
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#upgrade" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2420,6 +2431,16 @@ Additional installation methods will be documented here as they become available
 <p>Verify the installation:</p>
 <div class="highlight"><pre><span></span><code>plcc-version
 </code></pre></div>
+<h2 id="windows-and-onedrive">Windows and OneDrive</h2>
+<p>If you can, keep your projects in a folder that OneDrive does not sync, such as
+<code>C:\Users\&lt;you&gt;\plcc</code>. OneDrive uploads every file that plcc-ng generates, and
+can get in the way while plcc-ng replaces them.</p>
+<p>Your Desktop and Documents folders may be in OneDrive even if you did not choose
+it. To check, open your project folder in File Explorer, click the address bar,
+and look for <code>OneDrive</code> in the path.</p>
+<p>If plcc-ng reports that it cannot remove a file or directory, close any program
+that is using it and try again. If that does not help, delete the <code>plcc-ng</code>
+directory in your project; the next build creates it again.</p>
 <h2 id="upgrade">Upgrade</h2>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>plcc-ng
 </code></pre></div>
