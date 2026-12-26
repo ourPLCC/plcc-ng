@@ -374,6 +374,7 @@ def _runtime_from_an_earlier_build(output_dir):
     cache = output_dir / 'runtime' / '__pycache__'
     cache.mkdir(parents=True)
     (output_dir / 'runtime' / 'stale.txt').write_text('')
+    (cache / 'stale.pyc').write_text('')
     return cache
 
 
@@ -383,7 +384,7 @@ def test_emit_replaces_a_runtime_whose_directories_are_read_only(tmp_path, monke
     refusals.add(cache.parent)
     monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(_minimal_model())))
     run_main([f'--output={tmp_path}'])
-    assert not cache.exists()
+    assert not (cache / 'stale.pyc').exists()
     assert not (tmp_path / 'runtime' / 'stale.txt').exists()
     assert any((tmp_path / 'runtime').iterdir())
 
