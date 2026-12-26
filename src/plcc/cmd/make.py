@@ -2,7 +2,6 @@ import contextlib
 import enum
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +15,7 @@ from plcc.build.staleness import (
     compute_hash, read_sentinel, write_sentinel, delete_sentinel, is_current,
 )
 from plcc.build import OUTPUT_DIR
+from plcc.build.remove import remove_tree_or_exit
 from plcc.build.spec import read_spec, write_spec, resolve_spec_path
 from plcc.cmd.spec import SPEC_OPTION
 from plcc.ll1.format_conflict_message import format_conflict_message
@@ -93,7 +93,9 @@ def main(argv=None):
         and stored_spec is not None
         and explicit_spec != stored_spec
     ):
-        shutil.rmtree(build_dir)
+        # First, so that a removal that fails partway is not taken for current.
+        delete_sentinel(build_dir)
+        remove_tree_or_exit(build_dir, stage='plcc-make')
         build_dir.mkdir()
 
     verbose.emit(Events.STARTED, message=f"spec: {spec}")

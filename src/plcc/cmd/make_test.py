@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from .make import main as run_main, validate_language_name, _report_ll1_failure
 from plcc.build.spec import read_spec, write_spec
+from plcc.build.staleness import read_sentinel, write_sentinel
 
 
 def test_help(capsys):
@@ -231,6 +232,52 @@ def test_explicit_spec_differs_from_stored_wipes_build(tmp_path, monkeypatch):
     run_main(["--spec=new.plcc"])
     # build/ was wiped when grammar changed, marker should not exist
     assert not (build / "marker.txt").exists()
+
+
+def test_changing_spec_wipes_a_build_whose_directories_are_read_only(tmp_path, monkeypatch, refusals):
+    monkeypatch.chdir(tmp_path)
+    build = tmp_path / "plcc-ng"
+    old = build / "Python"
+    old.mkdir(parents=True)
+    write_spec(build, "old.plcc")
+    (tmp_path / "new.plcc").write_text("")
+    refusals.add(old)
+    refusals.add(build)
+    run_main(["--spec=new.plcc"])
+    assert not old.exists()
+    assert read_spec(build) == "new.plcc"
+
+
+def test_changing_spec_reports_a_build_it_cannot_remove(tmp_path, monkeypatch, capsys, refusals):
+    monkeypatch.chdir(tmp_path)
+    build = tmp_path / "plcc-ng"
+    old = build / "Python"
+    old.mkdir(parents=True)
+    write_spec(build, "old.plcc")
+    (tmp_path / "new.plcc").write_text("")
+    refusals.add(old, clears=False)
+    with pytest.raises(SystemExit) as exc:
+        run_main(["--spec=new.plcc"])
+    assert exc.value.code == 1
+    blocked = old.relative_to(tmp_path)
+    assert f"plcc-make: error: cannot remove {blocked}: " in capsys.readouterr().err
+
+
+def test_a_partly_removed_build_is_not_marked_current(tmp_path, monkeypatch, refusals):
+    monkeypatch.chdir(tmp_path)
+    build = tmp_path / "plcc-ng"
+    build.mkdir()
+    write_spec(build, "old.plcc")
+    write_sentinel(build, "hash", {"scan"}, "1.0.0")
+    (tmp_path / "new.plcc").write_text("")
+
+    def removal_fails_at_once(path, **kwargs):
+        raise PermissionError(13, "Access is denied", str(path))
+
+    monkeypatch.setattr("shutil.rmtree", removal_fails_at_once)
+    with pytest.raises(SystemExit):
+        run_main(["--spec=new.plcc"])
+    assert read_sentinel(build) is None
 
 
 def test_explicit_spec_same_as_stored_does_not_wipe(tmp_path, monkeypatch):

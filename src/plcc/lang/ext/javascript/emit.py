@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import jinja2
+from plcc.build.remove import remove_tree_or_exit
 from plcc.cli import parse_args
 
 from plcc.verbose import VerboseContext, VERBOSE_OPTIONS
@@ -109,7 +110,7 @@ def _copy_runtime(output_dir):
     src = Path(__file__).parent / 'runtime'
     dst = output_dir / 'runtime'
     if dst.exists():
-        shutil.rmtree(dst)
+        remove_tree_or_exit(dst, stage='plcc-javascript-emit')
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns('*_test.py'))
 
 
