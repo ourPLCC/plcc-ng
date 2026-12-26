@@ -1,6 +1,46 @@
 # CHANGELOG
 
 
+## v2.0.15 (2026-12-26)
+
+### Bug Fixes
+
+- **build**: Rebuild over output that OneDrive made read-only
+  ([`c07e943`](https://github.com/ourPLCC/plcc-ng/commit/c07e9434b47148098b3c1fbd7bea20b2d3c240fa))
+
+Windows refuses to remove a read-only directory, and OneDrive marks directories read-only while it
+  syncs them. The emitters and plcc-make now clear that and retry, and say what is blocked if it
+  still fails.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **install**: Advise keeping projects outside OneDrive
+  ([`513e993`](https://github.com/ourPLCC/plcc-ng/commit/513e9932951060ba9cf677ae536f52a91e053bc9))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **specs**: Design removing read-only build output
+  ([`5f1f575`](https://github.com/ourPLCC/plcc-ng/commit/5f1f575f21ed2c44d452e2fb0c20c18a4ebacc26))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Refactoring
+
+- **build**: Add a tree removal that handles read-only items
+  ([`660d782`](https://github.com/ourPLCC/plcc-ng/commit/660d782ccdbe3c4505ff45ab483746209eef0697))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Testing
+
+- **lang**: Look for stale runtime files, not for __pycache__
+  ([`20cf281`](https://github.com/ourPLCC/plcc-ng/commit/20cf28108a4b339b9a9da1a6665d63bbca4ff928))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.14 (2026-12-25)
 
 ### Bug Fixes
