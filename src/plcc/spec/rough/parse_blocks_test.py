@@ -27,6 +27,12 @@ def test_unclosed_block_is_an_error():
     assert exception.line == lines.Line('%%%', 1, None)
 
 
+def test_unclosed_block_error_says_where_the_block_starts():
+    with raises(UnclosedBlockError) as info:
+        list(parse_blocks(lines.parseLines('one\n%%%\ntwo\nthree', file='f')))
+    assert info.value.message == 'Start of block: f:2'
+
+
 def test_handler():
     def ignore(_):
         pass
