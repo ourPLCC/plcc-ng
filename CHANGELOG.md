@@ -1,6 +1,39 @@
 # CHANGELOG
 
 
+## v2.0.16 (2026-12-26)
+
+### Bug Fixes
+
+- **spec**: Report code blocks outside the semantic section
+  ([`2432053`](https://github.com/ourPLCC/plcc-ng/commit/2432053c26d62423c3628b2a5a23eb926e0caec5))
+
+A block in the lexical or syntactic section crashed with a traceback, or was silently dropped when
+  it came first in the syntactic section.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **spec**: Say where an unclosed block starts
+  ([`0704ca0`](https://github.com/ourPLCC/plcc-ng/commit/0704ca08dc6added7677e570f5f768e84daebec8))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+### Documentation
+
+- **language-guide**: Say that init works on Python abstract classes
+  ([`05f48c4`](https://github.com/ourPLCC/plcc-ng/commit/05f48c4d451bbb7784e64f374c256eb6a47790f0))
+
+The tip said abstract classes have no constructor. That holds for the Java and JavaScript targets,
+  but the Python target generates an __init__ for every class and renders init fragments in it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+- **spec**: Design rejecting code blocks outside the semantic section
+  ([`acbb086`](https://github.com/ourPLCC/plcc-ng/commit/acbb0864d1bc701ae357f9db908113aa4ec11213))
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+
 ## v2.0.15 (2026-12-26)
 
 ### Bug Fixes
