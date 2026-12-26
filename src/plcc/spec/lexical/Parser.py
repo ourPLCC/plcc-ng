@@ -1,5 +1,7 @@
 import re
 
+from ..MisplacedBlockError import MisplacedBlockError
+from ..rough import Block
 from .check_for_duplicate_names import check_for_duplicate_names
 from .TokenRule import TokenRule
 from .SkipRule import SkipRule
@@ -21,7 +23,9 @@ class Parser():
     def parseLexicalSpec(self, lines):
         self.lines = lines
         for part in self.lines:
-            if self._isBlankOrComment(part):
+            if isinstance(part, Block):
+                self.errors.append(MisplacedBlockError(part.lines[0]))
+            elif self._isBlankOrComment(part):
                 continue
             else:
                 self._processLine(part)
