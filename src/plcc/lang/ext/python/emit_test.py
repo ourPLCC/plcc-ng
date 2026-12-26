@@ -464,3 +464,31 @@ def test_emit_renders_init_hook_on_abstract_class(tmp_path, monkeypatch):
     monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(model)))
     run_main([f'--output={tmp_path}'])
     assert 'self.seen = 0' in (tmp_path / 'ExprRest.py').read_text()
+
+
+def _runtime_from_an_earlier_build(output_dir):
+    cache = output_dir / 'runtime' / '__pycache__'
+    cache.mkdir(parents=True)
+    (output_dir / 'runtime' / 'stale.txt').write_text('')
+    return cache
+
+
+def test_emit_replaces_a_runtime_whose_directories_are_read_only(tmp_path, monkeypatch, refusals):
+    cache = _runtime_from_an_earlier_build(tmp_path)
+    refusals.add(cache)
+    refusals.add(cache.parent)
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(_minimal_model())))
+    run_main([f'--output={tmp_path}'])
+    assert not cache.exists()
+    assert not (tmp_path / 'runtime' / 'stale.txt').exists()
+    assert any((tmp_path / 'runtime').iterdir())
+
+
+def test_emit_reports_a_runtime_it_cannot_remove(tmp_path, monkeypatch, capsys, refusals):
+    cache = _runtime_from_an_earlier_build(tmp_path)
+    refusals.add(cache, clears=False)
+    monkeypatch.setattr('sys.stdin', io.StringIO(json.dumps(_minimal_model())))
+    with pytest.raises(SystemExit) as exc:
+        run_main([f'--output={tmp_path}'])
+    assert exc.value.code == 1
+    assert f'plcc-python-emit: error: cannot remove {cache}: ' in capsys.readouterr().err
