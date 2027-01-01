@@ -21,10 +21,12 @@ disagree, this one is newer.
 - Every command writes results to stdout and errors to stderr, including errors
   in the user's input. No option changes that; the documentation shows how to
   redirect both to one file.
+- Interactive commands carry on after an error, wherever the input comes from,
+  and exit 1 at the end if a file or pipe had one (see "Errors in the
+  interactive commands").
 
 **Open**
 
-- The exit status of the interactive commands after an error in the input.
 - Whether interactive commands need JSON output at all, and what
   `--verbose-format` is for.
 - How error positions map back to a program pasted into a session.
@@ -107,8 +109,6 @@ Changes proposed so far:
 | --- | --- | --- |
 | Semantics print `7` with no newline, then return `nil` | `7` and `nil` on separate lines | `7nil` |
 | `_run()` returns an empty string | a blank line | nothing |
-| Semantics exit the process with status 0 | "interpreter exited unexpectedly", status 1 | the session ends quietly, status 0 |
-| Semantics exit the process with another status | the same message, status 1 | a message naming the status, and that status |
 | Semantics read standard input | not possible | possible when stdin is not the program source |
 | `--verbose-format=json`, and semantics print | raw text among the JSON records | an `output` record |
 
@@ -119,6 +119,8 @@ redirect output would still find their errors in the file; `> out.txt 2>&1` does
 that, and the documentation shows it. There is no option for it: redirection is
 the lesson that carries over to other commands. So that results and errors keep their order when both go to one place, a
 command flushes stdout before it writes an error.
+
+Error handling changes as described in "Errors in the interactive commands".
 
 The events shown by `-v` describe how the commands work inside. They may change
 with it.
@@ -209,6 +211,41 @@ set, and the documentation says so.
 
 `--trace` still adds trace records to stdout. Tool failures, such as a missing
 file, go to stderr with a nonzero exit, as they do today.
+
+## Errors in the interactive commands
+
+These commands are for exploring, so they show everything that happened and
+carry on where they can. Bold marks a change from today.
+
+| Error | Today | After |
+| --- | --- | --- |
+| Unrecognized character, `plcc-scan` | shown; carries on | same |
+| Unrecognized character, `plcc-parse` and `plcc-rep` | drops the rest of the file or typed input, and the results before it | drops the rest, **keeps the results before it** |
+| Syntax error | keeps the results before it, drops the rest of the file or typed input | same |
+| `LanguageError` raised by the semantics | shown; runs the next program | same |
+| Any other exception in the semantics | shown; runs the next program | same |
+| Specification error | ends the command | same |
+| Semantics exit with status 0 | ends with "interpreter exited unexpectedly" | **ends quietly** |
+| Semantics exit with another status | the same message | **ends with a message naming the status** |
+| A source file does not exist | a Python traceback | **ends with a plain message** |
+
+After dropping the rest of a file, a command goes on to the next file; after
+dropping the rest of typed input, it returns to the prompt.
+
+| Situation | Exit status today | After |
+| --- | --- | --- |
+| An error in a file or pipe, and the command carried on | `plcc-scan` 0, `plcc-parse` 1, `plcc-rep` 0 | **1**, at the end |
+| An error typed at the prompt, and the command carried on | `plcc-scan` 0, `plcc-parse` 1, `plcc-rep` 0 | **0** |
+| A specification error, or a missing source file | 1 | 1 |
+| Semantics exit by themselves | 1 | **the status they chose** |
+
+All of these errors go to stderr.
+
+**Stopping at the first error in a file or pipe was considered,** since it would
+match the pipe commands. It was rejected because people use these commands to
+see several errors in one run: a first scanner that recognizes only part of its
+input, or a file of examples in which some lines are meant to fail. Someone who
+wants to stop at the first error uses the pipe commands.
 
 ## The interpreter
 
