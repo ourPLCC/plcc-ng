@@ -250,8 +250,9 @@ class WindowsPipe:
         name = r'\\.\pipe\plcc-' + secrets.token_hex(8)
         self.a, self.b = name + '-to', name + '-from'
         FIRST, REJECT_REMOTE = 0x00080000, 0x8
-        self.ha = k.CreateNamedPipeW(self.a, 2 | FIRST, REJECT_REMOTE, 1, 65536, 65536, 0, None)
-        self.hb = k.CreateNamedPipeW(self.b, 1 | FIRST, REJECT_REMOTE, 1, 65536, 65536, 0, None)
+        # Two-way (3): GHC asks for read access even to open a file for writing.
+        self.ha = k.CreateNamedPipeW(self.a, 3 | FIRST, REJECT_REMOTE, 1, 65536, 65536, 0, None)
+        self.hb = k.CreateNamedPipeW(self.b, 3 | FIRST, REJECT_REMOTE, 1, 65536, 65536, 0, None)
         if wintypes.HANDLE(-1).value in (self.ha, self.hb): raise ctypes.WinError(ctypes.get_last_error())
         self.address = f'pipe|{self.a}|{self.b}'
 

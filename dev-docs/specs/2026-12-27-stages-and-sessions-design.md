@@ -34,10 +34,12 @@ commands under it) is not changed.
 - A successful stream of trees ends with a marker, so that any failure reaches
   the end of a pipeline.
 - Steps 3 to 5 are released together as 3.0.0, by the end of April 2027.
+- Named pipes carry the session channel.
 
 **Open**
 
-- What carries the session channel.
+- Nothing in the design. The two-way pipes that Haskell needs on Windows have
+  still to be confirmed there with the other three languages.
 
 ## Purpose
 
@@ -427,44 +429,42 @@ one that ends before it opens the channel.
 
 ### What carries the channel
 
-This is open, and is settled by a throwaway test before the interpreter work is
-planned. Passing an extra file descriptor is ruled out: Python cannot do it on
-Windows, and Java has no standard way to open a descriptor by number. The
-candidates are:
+**Two named pipes, one for each direction.** `plcc-rep` creates them, and the
+program opens each by its path, like a file. `ADDRESS` holds the two paths.
 
-- **Named pipes,** opened by path like files. They need no networking code. The
-  risks are how each language opens them on Windows, and opening one whose other
-  end never appears.
-- **A socket on the local machine.** It works alike on every system. The risks
-  are Windows firewall prompts, and that Haskell needs another package, since
-  its `base` library has no sockets. That cost is small: generated interpreters
-  already depend on `aeson`, which brings about 40 packages. Because any local user can connect to a
-  local port, the interpreter would have to prove itself with a secret from
-  `plcc-rep`.
-
-The test runs a small echo program in Python, Java, JavaScript, and Haskell, on
-Linux, macOS, and native Windows. A candidate passes if every pair works with no
-prompt, if both sides notice when the other ends, and if ^C still works. If both
-pass, named pipes are preferred, since they add no dependency. If neither passes
-everywhere, this section is redesigned before any of it is built. The result is
-recorded here.
+A throwaway test compared named pipes with a socket on the local machine, using
+a small program in each language:
 
 | System | Named pipes | Local socket |
 | --- | --- | --- |
-| Linux | pass, all four languages | pass, all four languages |
+| Linux | pass in all four languages | pass in all four languages |
 | macOS (Intel) | pass in Python, Java, and JavaScript; Haskell not run | the same |
-| Windows | not yet run | not yet run |
+| Windows 11 | pass in Python, Java, and JavaScript; Haskell passes with two-way pipes | pass in Python, Java, and JavaScript; Haskell passes after two fixes |
 
-The test also covers a one-megabyte message, text that is not ASCII, the order
-of printed text and answers, reading stdin, a program that exits or never
-connects, and `plcc-rep` being killed. It starts each program directly, not
-through `plcc-lang-run`. Two things it showed:
+It covered a one-megabyte message, text that is not ASCII, the order of printed
+text and answers, reading stdin, a program that exits or never connects,
+`plcc-rep` being killed, and ^C. It started each program directly, not through
+`plcc-lang-run`.
 
-- With named pipes on Linux, `plcc-rep` must hold both ends of the pipe it
-  writes to until the program is ready. Otherwise opening it can block, or the
-  program can see a false end of input.
-- With sockets, Haskell took about 42 ms for each answer, against less than 1 ms
-  for everything else, until its socket set `NoDelay`. Then it took 0.16 ms.
+Both can work everywhere, so named pipes are chosen because they add no
+dependency and do not use the network. Sockets would need Haskell's `network`
+package, which did not build on the Windows machine until `sh` was on the `PATH`.
+They would also need a secret, because any local user can connect to a local
+port. Passing an extra file descriptor was ruled out earlier: Python cannot do it
+on Windows, and Java has no standard way to open a descriptor by number.
+
+What the test showed about using them:
+
+- **On Linux and macOS,** `plcc-rep` holds both ends of the pipe it writes to
+  until the program is ready. Otherwise opening it can block, or the program can
+  see a false end of input. It then lets go of the reading end, so that writing
+  to a program that has ended fails instead of waiting.
+- **On Windows,** `plcc-rep` creates both pipes as two-way, although each carries
+  one direction. Haskell asks for read access even when it opens a file only to
+  write, and a one-way pipe refuses it. The pipes reject remote connections.
+- **Waiting for the program to connect** must also watch for the program ending.
+- **JavaScript** sends its answer only after Node reports that printed text has
+  been written.
 
 ## Keeping services within reach
 
@@ -503,7 +503,7 @@ Each step leaves the interactive commands working.
 1. **Safety net.** Collect sessions from the textbook, the course's assignments
    and demos, the documentation fixtures, and the `languages-ng` tests. Record
    what they print now.
-2. **Channel test,** as described above.
+2. **Channel test.** Done; see "What carries the channel".
 3. **Interpreter sessions.** Add `--session` to `plcc-lang-run` and the four
    language extensions, and move `plcc-rep` to it. This brings printing, input,
    deliberate exits, and the empty string. Remove `--verbose-format` from the
@@ -529,9 +529,7 @@ must accept line records and write the end marker.
 extensions are updated once rather than three times. The target is the end of
 April 2027, which leaves time to update the course before Fall 2027.
 
-- The channel test comes first in practice, since only its result could force a
-  redesign.
-- Steps 1 and 2 merge to `main` as usual, since they change nothing for users.
+- Step 1 merges to `main` as usual, since it changes nothing for users.
 - Merging to `main` releases, so steps 3 to 5 collect on a shared branch named
   `3.0`, with one pull request for each step. Fixes to 2.x still go to `main`
   and are merged into `3.0`.
