@@ -6,16 +6,15 @@ commands under it) is not changed.
 
 ## Working notes
 
-*Remove this section before merging.* Where this section and a later one
-disagree, this one is newer.
+*Remove this section before merging.*
 
 **Settled**
 
 - Stages are shared code; pipe commands and interactive commands are separate
   front ends (see Approaches).
 - The three rules under "What may change".
-- Semantics may print. `_run()` still returns a string in every language, and an
-  empty string prints nothing.
+- Semantics may print, except in Haskell. `_run()` still returns a string in
+  every language, and an empty string prints nothing.
 - Pipe commands stop at the first error with a nonzero exit, which makes them
   the tools for grading.
 - Every command writes results to stdout and errors to stderr, including errors
@@ -34,6 +33,7 @@ disagree, this one is newer.
 **Open**
 
 - What carries the session channel.
+- The order of work and the releases.
 
 ## Purpose
 
@@ -92,8 +92,9 @@ Three rules decide what this work may change:
 1. **Specifications that work today keep working.** Breaking one needs an
    exceptional reason and a migration note.
 2. **Commands, options, output, and exit statuses may change** when that makes
-   them clearer for people or for scripts. Each change is listed here with its
-   reason, and the documentation and course materials are updated to match.
+   them clearer for people or for scripts. Each change is given in this document
+   with its reason, and the documentation and course materials are updated to
+   match.
 3. **A decision the old architecture forced is reconsidered, not automatically
    reversed.** Some are still right.
 
@@ -105,23 +106,13 @@ the old architecture forced the most compromises.
 assignments, and exams. It next runs in Fall 2027. Changes that affect its
 instructions or expected output must be released early enough to update it.
 
-Changes proposed so far:
+These are the changes outside error handling, which has its own section:
 
 | Situation in `plcc-rep` | Today | After |
 | --- | --- | --- |
 | Semantics print `7` with no newline, then return `nil` | `7` and `nil` on separate lines | `7nil` |
 | `_run()` returns an empty string | a blank line | nothing |
 | Semantics read standard input | not possible | possible when stdin is not the program source |
-
-In all three interactive commands, errors in the user's input move from stdout
-to stderr. That is the Unix convention, and students should learn one that holds
-for the next command they meet. They went to stdout so that students who
-redirect output would still find their errors in the file; `> out.txt 2>&1` does
-that, and the documentation shows it. There is no option for it: redirection is
-the lesson that carries over to other commands. So that results and errors keep their order when both go to one place, a
-command flushes stdout before it writes an error.
-
-Error handling changes as described in "Errors in the interactive commands".
 
 `plcc-scan`, `plcc-parse`, and `plcc-rep` lose the `--verbose-format` option, and
 with it `plcc-rep`'s results as JSON. They keep `-v`, which always writes text to
@@ -172,7 +163,7 @@ program in the input:
 | --- | --- | --- |
 | tree | a complete program | the tree, and whether more input could extend it |
 | incomplete | a valid start that ran out of input | where it starts, and the error to show if no more is coming |
-| error | a lexical or syntax error | message, stage, and location |
+| error | a lexical or syntax error | message, stage, location, and the text of the line |
 
 `plcc.parser.predictive_parser.parse` parses one program. The logic around it,
 for several programs, empty input, and a grammar that matches nothing, is in
@@ -183,7 +174,12 @@ scanning or parsing. Exceptions are for failures of the tool, such as an
 unreadable analysis file.
 
 The caller says which line number the input starts at, so that a session can
-number its lines continuously. Errors carry the text of their line.
+number its lines continuously.
+
+**Parsing treats a lexical error as the end of what it can trust.** It yields the
+programs that were complete before the error, then the error. If the last of them
+could have been extended by more input, it is not yielded, because the bad
+character may have been part of it.
 
 The interactive commands call this code directly. They still scan and parse the
 whole buffer after each line, which keeps the current behavior of evaluating
@@ -208,18 +204,18 @@ The commands take the arguments they take today, and `plcc-lang-run` gains
   and exits 1.
 - **`plcc-lang-run`** runs each tree and writes plain text to stdout: whatever
   the program prints, then each result on a line of its own, or nothing if the
-  result is an empty string. At the first error
-  it writes the message to stderr and exits 1.
+  result is an empty string. At the first error it writes the message to stderr
+  and exits 1. If the semantics exit by themselves, it exits with their status.
 
 **`plcc-tokens` and `plcc-trees` write only JSON,** one record to a line, with no
 option for another format and no change of format on a terminal. Stages then join
 with no options, and what someone sees on screen is what the next stage
 receives. `plcc-scan` and `plcc-parse` are the readable versions.
 
-**`--trees=FILE` lets the program read input.** By default the
-generated program reads every tree from stdin before it runs the first, so
-semantics that read input see end of file rather than a tree. Given a file, it
-reads the trees from there and leaves stdin to the semantics:
+**`--trees=FILE` lets the program read input.** By default the generated program
+reads every tree from stdin before it runs the first, so semantics that read
+input see end of file rather than a tree. Given a file, it reads the trees from
+there and leaves stdin to the semantics:
 
 ```bash
 plcc-lang-run --target=Python --output=plcc-ng/Python --trees=trees.json < input.txt
@@ -233,10 +229,14 @@ generated program. Only an ordinary file is promised to work, not a shell's
 **Stages do not mistake cut-off input for complete input.** `plcc-tokens` ends a
 successful stream with its `eof` token, as it does today, and omits it after an
 error. A parser that reaches the end of its input without seeing `eof` reports
-that the token stream is incomplete, writes no trees, and exits 1. Trees have no
-such marker: in a pipeline whose parser fails, the interpreter runs the trees it
-received. A shell reports only the last command's status unless `pipefail` is
-set, and the documentation says so.
+that the token stream is incomplete and exits 1. It still writes the trees that
+were complete, but not a last one that more input could have extended.
+
+**A pipeline's exit status needs care.** Trees have no end marker, so when the
+parser fails, the interpreter runs the trees it received and exits 0. A shell
+reports only the last command's status unless `pipefail` is set. The
+documentation says so, and shows graders either to set it or to run the stages
+one at a time with files between them.
 
 `--trace` still adds trace records to stdout. Tool failures, such as a missing
 file, go to stderr with a nonzero exit, as they do today.
@@ -268,7 +268,28 @@ dropping the rest of typed input, it returns to the prompt.
 | A specification error, or a missing source file | 1 | 1 |
 | Semantics exit by themselves | 1 | **the status they chose** |
 
-All of these errors go to stderr.
+### Why they carry on
+
+**Stopping at the first error in a file or pipe was considered,** since it would
+match the pipe commands. It was rejected because people use these commands to
+see several errors in one run: a first scanner that recognizes only part of its
+input, or a file of examples in which some lines are meant to fail. Someone who
+wants to stop at the first error uses the pipe commands.
+
+### Streams
+
+All of these errors go to stderr. Today, errors in the user's input or
+specification go to stdout. Using stderr is the Unix convention, and students
+should learn one that holds for the next command they meet.
+
+The errors went to stdout so that students who redirect output would still find
+them in the file. `> out.txt 2>&1` does that, and the documentation shows it.
+There is no option for it: redirection is the lesson that carries over to other
+commands.
+
+So that results and errors keep their order when both go to one place, a command
+flushes stdout before it writes an error. The partial tree that `plcc-parse`
+shows before a syntax error is output, and stays on stdout.
 
 ### Error positions
 
@@ -288,16 +309,13 @@ column:
 ```
 
 In a session, the number cannot match the line in a file the user pasted from.
-The text of the line can be searched for. The pipe commands show errors the same
-way. Errors from the semantics carry no position, and that does not change.
+The text of the line can be searched for. Lines the semantics read as input are
+not counted.
 
-### Carrying on
-
-**Stopping at the first error in a file or pipe was considered,** since it would
-match the pipe commands. It was rejected because people use these commands to
-see several errors in one run: a first scanner that recognizes only part of its
-input, or a file of examples in which some lines are meant to fail. Someone who
-wants to stop at the first error uses the pipe commands.
+Among the pipe commands, `plcc-tokens` shows the line too. `plcc-trees` gives
+only the position, because it sees tokens and not the source, and repeating the
+source line in every token would clutter the data. Errors from the semantics
+carry no position, and that does not change.
 
 ## The interpreter
 
@@ -440,36 +458,41 @@ For the interpreter, two ways of handling printed output were considered:
 
 ## Order of work
 
-Each step leaves the interactive commands working.
+*Not yet discussed.* Each step leaves the interactive commands working.
 
-1. **Safety net.** Collect the sessions that must not change: the textbook's
-   examples, the documentation fixtures, and the `languages-ng` tests. Record
+1. **Safety net.** Collect sessions from the textbook, the course's assignments
+   and demos, the documentation fixtures, and the `languages-ng` tests. Record
    what they print now.
 2. **Channel test,** as described above.
 3. **Interpreter sessions.** Add `--session` to `plcc-lang-run` and the four
-   language extensions, and move `plcc-rep` to it. The default mode does not
-   change yet.
+   language extensions, and move `plcc-rep` to it. This brings printing, input,
+   deliberate exits, and the empty string. Remove `--verbose-format` from the
+   interactive commands. The interpreter's default mode does not change yet.
 4. **Stage code.** Move the parsing logic out of `plcc-parser-table`, and have
-   `plcc-scan`, `plcc-parse`, and `plcc-rep` call the stage code.
+   `plcc-scan`, `plcc-parse`, and `plcc-rep` call the stage code. This brings the
+   rest of the interactive error handling: streams, exit statuses, and positions.
 5. **Pipe command defaults.** Change how `plcc-tokens`, `plcc-trees`,
    `plcc-parser-table`, and `plcc-lang-run` report errors, and make
-   `plcc-lang-run` print plain text.
+   `plcc-lang-run` print plain text and accept `--trees`.
 
-Steps 3 and 5 are breaking changes. Step 3 breaks third-party language
+Steps 3, 4, and 5 are breaking changes. Step 3 breaks third-party language
 extensions, which must accept `--session`; there is no fallback to the old
-protocol. Step 5 breaks scripts that read errors or results as records from the
-pipe commands.
+protocol. Step 4 breaks scripts that read errors from the interactive commands'
+stdout or rely on their exit status. Step 5 breaks scripts that read errors or
+results as records from the pipe commands.
 
 ## Testing
 
-- **Nothing changed.** The recorded sessions from step 1 pass after every step,
-  apart from the differences listed in this document.
+- **Only intended changes.** The recorded sessions from step 1 pass after every
+  step, apart from the differences listed in this document.
 - **The two routes agree.** For a set of specifications and inputs, the pipeline
-  and `plcc-rep` give the same results, and the same message for the first
-  error.
+  and `plcc-rep` give the same results, and the same message and position
+  for the first error.
 - **Every runtime** is tested for each answer. Python, Java, and JavaScript are
   also tested for a partial line, output followed by an error, exits with status
   0 and another status, and reading input.
+- **Interactive errors.** Each row of the error and exit status tables is tested,
+  from a file and at the prompt, including which stream the error goes to.
 - **No hangs.** Tests that start an interpreter run under a timeout, including
   one whose interpreter ends before it opens the channel.
 - **Input in a pipeline.** Every runtime whose semantics can read input is tested
@@ -486,7 +509,10 @@ pipe commands.
 - The pages for `plcc-scan`, `plcc-parse`, and `plcc-rep` show how to send
   results and errors to one file with `> out.txt 2>&1`, and note that Windows
   PowerShell 5.1 adds text of its own to the error lines.
-- The migration guide covers both breaking changes.
+- The guides and language pages no longer forbid printing from `_run()`.
+- `CONTRIBUTING.md`, under "Documentation examples", no longer says that
+  `plcc-rep` puts specification errors on stdout.
+- The migration guide covers every breaking change.
 
 ## Left to the builder
 
@@ -508,12 +534,17 @@ pipe commands.
 - [2026-05-07-scan-errors-inline-design.md](2026-05-07-scan-errors-inline-design.md),
   in part: `plcc-tokens` no longer writes errors to stdout or exits 0 after one.
   `plcc-scan` still shows every lexical error in place.
+- [2026-05-08-scan-verbosity-redesign-design.md](2026-05-08-scan-verbosity-redesign-design.md),
+  in part: `plcc-scan` shows lexical errors on stderr, not stdout.
 - [2026-05-15-plcc-trees-error-handling-design.md](2026-05-15-plcc-trees-error-handling-design.md),
   in part: `plcc-trees` no longer writes error records to stdout. Several trees
   per input, and the token that ends a stream, stand.
 - [2026-05-24-first-error-wins-design.md](2026-05-24-first-error-wins-design.md),
   in part: `plcc-parser-table` no longer receives or passes on lexical errors.
   The interactive commands still show only the first error.
+- [2026-05-28-030-parse-trace-design.md](2026-05-28-030-parse-trace-design.md),
+  in part: `plcc-parse` shows errors on stderr. Its trees and partial trees stay
+  on stdout.
 - [2026-05-28-039-level-2-errors-to-stdout-design.md](2026-05-28-039-level-2-errors-to-stdout-design.md),
   entirely: errors in the user's input go to stderr.
 - [2026-06-17-093-incremental-parsing-repl-design.md](2026-06-17-093-incremental-parsing-repl-design.md),
