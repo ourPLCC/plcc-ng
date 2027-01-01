@@ -24,11 +24,11 @@ disagree, this one is newer.
 - Interactive commands carry on after an error, wherever the input comes from,
   and exit 1 at the end if a file or pipe had one (see "Errors in the
   interactive commands").
+- Interactive commands have no JSON output. JSON is the data format between pipe
+  commands.
 
 **Open**
 
-- Whether interactive commands need JSON output at all, and what
-  `--verbose-format` is for.
 - How error positions map back to a program pasted into a session.
 - How a program in a hand-built pipeline can read the user's input.
 - What carries the session channel.
@@ -110,7 +110,6 @@ Changes proposed so far:
 | Semantics print `7` with no newline, then return `nil` | `7` and `nil` on separate lines | `7nil` |
 | `_run()` returns an empty string | a blank line | nothing |
 | Semantics read standard input | not possible | possible when stdin is not the program source |
-| `--verbose-format=json`, and semantics print | raw text among the JSON records | an `output` record |
 
 In all three interactive commands, errors in the user's input move from stdout
 to stderr. That is the Unix convention, and students should learn one that holds
@@ -121,6 +120,12 @@ the lesson that carries over to other commands. So that results and errors keep 
 command flushes stdout before it writes an error.
 
 Error handling changes as described in "Errors in the interactive commands".
+
+`plcc-scan`, `plcc-parse`, and `plcc-rep` lose the `--verbose-format` option, and
+with it `plcc-rep`'s results as JSON. They keep `-v`, which always writes text to
+stderr. A script that wants data uses the pipe commands, whose records are
+always JSON. Other commands keep the option: it formats their `-v` events, and
+commands that run other commands use it to collect them.
 
 The events shown by `-v` describe how the commands work inside. They may change
 with it.
@@ -310,14 +315,6 @@ program prints it, partial lines included. To keep the order right:
 - `plcc-rep` flushes its own output before it sends a `run`.
 
 Printed text that precedes an error stays visible.
-
-**With `--verbose-format=json`,** stdout must contain only records, so
-`plcc-rep` sends the program's stdout to a temporary file. After each answer it
-reads what was added and, if there is any, prints
-`{"kind": "output", "text": "..."}` before the answer's own record. The file
-avoids the race between two pipes, where an answer can arrive before the text
-printed ahead of it. `output` is a record `plcc-rep` prints, not one the
-interpreter sends.
 
 ### Input
 
