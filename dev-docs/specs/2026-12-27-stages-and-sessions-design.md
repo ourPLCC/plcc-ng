@@ -19,11 +19,11 @@ disagree, this one is newer.
 - Pipe commands stop at the first error with a nonzero exit, which makes them
   the tools for grading.
 - Every command writes results to stdout and errors to stderr, including errors
-  in the user's input.
+  in the user's input. No option changes that; the documentation shows how to
+  redirect both to one file.
 
 **Open**
 
-- Whether interactive commands offer an option that sends errors to stdout.
 - The exit status of the interactive commands after an error in the input.
 - Whether interactive commands need JSON output at all, and what
   `--verbose-format` is for.
@@ -116,7 +116,8 @@ In all three interactive commands, errors in the user's input move from stdout
 to stderr. That is the Unix convention, and students should learn one that holds
 for the next command they meet. They went to stdout so that students who
 redirect output would still find their errors in the file; `> out.txt 2>&1` does
-that. So that results and errors keep their order when both go to one place, a
+that, and the documentation shows it. There is no option for it: redirection is
+the lesson that carries over to other commands. So that results and errors keep their order when both go to one place, a
 command flushes stdout before it writes an error.
 
 The events shown by `-v` describe how the commands work inside. They may change
@@ -399,6 +400,9 @@ pipe commands.
   before the result, and that `_run()` still returns a string.
 - The command reference, the page on how the commands fit together, and the
   language and parser extension guides describe the new behavior.
+- The pages for `plcc-scan`, `plcc-parse`, and `plcc-rep` show how to send
+  results and errors to one file with `> out.txt 2>&1`, and note that Windows
+  PowerShell 5.1 adds text of its own to the error lines.
 - The migration guide covers both breaking changes.
 
 ## Left to the builder
