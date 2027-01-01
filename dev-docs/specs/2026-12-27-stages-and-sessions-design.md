@@ -18,11 +18,13 @@ disagree, this one is newer.
   empty string prints nothing.
 - Pipe commands stop at the first error with a nonzero exit, which makes them
   the tools for grading.
+- Every command writes results to stdout and errors to stderr, including errors
+  in the user's input.
 
 **Open**
 
-- The role of stdout, stderr, and exit status in the interactive commands,
-  including which stream carries errors in the user's input.
+- Whether interactive commands offer an option that sends errors to stdout.
+- The exit status of the interactive commands after an error in the input.
 - Whether interactive commands need JSON output at all, and what
   `--verbose-format` is for.
 - How error positions map back to a program pasted into a session.
@@ -109,6 +111,13 @@ Changes proposed so far:
 | Semantics exit the process with another status | the same message, status 1 | a message naming the status, and that status |
 | Semantics read standard input | not possible | possible when stdin is not the program source |
 | `--verbose-format=json`, and semantics print | raw text among the JSON records | an `output` record |
+
+In all three interactive commands, errors in the user's input move from stdout
+to stderr. That is the Unix convention, and students should learn one that holds
+for the next command they meet. They went to stdout so that students who
+redirect output would still find their errors in the file; `> out.txt 2>&1` does
+that. So that results and errors keep their order when both go to one place, a
+command flushes stdout before it writes an error.
 
 The events shown by `-v` describe how the commands work inside. They may change
 with it.
@@ -416,15 +425,18 @@ pipe commands.
 - [2026-05-24-first-error-wins-design.md](2026-05-24-first-error-wins-design.md),
   in part: `plcc-parser-table` no longer receives or passes on lexical errors.
   The interactive commands still show only the first error.
+- [2026-05-28-039-level-2-errors-to-stdout-design.md](2026-05-28-039-level-2-errors-to-stdout-design.md),
+  entirely: errors in the user's input go to stderr.
 - [2026-06-17-093-incremental-parsing-repl-design.md](2026-06-17-093-incremental-parsing-repl-design.md),
   in part: how the parser signals input to hold. The behavior stands.
 - [2026-06-27-rep-error-taxonomy-design.md](2026-06-27-rep-error-taxonomy-design.md),
-  in part: the protocol runs on its own channel rather than on stdout.
+  in part: the protocol runs on its own channel rather than on stdout, and
+  errors are shown on stderr.
 - [2026-07-23-issues-162-165-run-contract-design.md](2026-07-23-issues-162-165-run-contract-design.md),
   in part: the rule that `_run()` must never write to stdout. The rule that it
   returns a string stands.
 - [2026-12-21-rep-runtime-errors-design.md](2026-12-21-rep-runtime-errors-design.md),
-  in part: records are no longer sent on stdout, and extensions that do not
-  change no longer keep working.
+  in part: records are no longer sent on stdout, errors are shown on stderr, and
+  extensions that do not change no longer keep working.
 - [2026-12-25-rep-partial-stdout-line-design.md](2026-12-25-rep-partial-stdout-line-design.md),
   entirely: printed text no longer shares a stream with records.
