@@ -4,6 +4,32 @@ An architecture for the parts of plcc-ng that process a user's program:
 scanning, parsing, and running. Building a specification (`plcc-make` and the
 commands under it) is not changed.
 
+## Working notes
+
+*Remove this section before merging.* Where this section and a later one
+disagree, this one is newer.
+
+**Settled**
+
+- Stages are shared code; pipe commands and interactive commands are separate
+  front ends (see Approaches).
+- The three rules under "What may change".
+- Semantics may print. `_run()` keeps one declared return type, because
+  statically typed languages need it.
+- Pipe commands stop at the first error with a nonzero exit, which makes them
+  the tools for grading.
+
+**Open**
+
+- What `_run()` returns when it has printed everything it has to say.
+- The role of stdout, stderr, and exit status in the interactive commands,
+  including which stream carries errors in the user's input.
+- Whether interactive commands need JSON output at all, and what
+  `--verbose-format` is for.
+- How error positions map back to a program pasted into a session.
+- How a program in a hand-built pipeline can read the user's input.
+- What carries the session channel.
+
 ## Purpose
 
 PLCC helps people learn how languages are processed by letting them build a
@@ -54,20 +80,27 @@ mismatch shows up as special cases:
 - Changing how a specification is built, or the diagram commands.
 - Letting Haskell semantics print. `_run` is pure there and stays so.
 
-## Constraint: existing work keeps working
+## What may change
 
-Existing specifications and interactive sessions behave the same, except where
-a bug is deliberately fixed. In particular, these do not change:
+Three rules decide what this work may change:
 
-- the `.plcc` format, and the rule that `_run()` returns a string;
-- the options and prompts of `plcc-scan`, `plcc-parse`, and `plcc-rep`;
-- the text they print for tokens, trees, results, and errors, including the
-  stage names in error messages, such as `plcc-parser-table:`;
-- which stream that text goes to: errors in the user's language or input stay
-  on stdout in the interactive commands;
-- whether a session continues after an error, and the exit status that follows.
+1. **Specifications that work today keep working.** Breaking one needs an
+   exceptional reason and a migration note.
+2. **Commands, options, output, and exit statuses may change** when that makes
+   them clearer for people or for scripts. Each change is listed here with its
+   reason, and the documentation and course materials are updated to match.
+3. **A decision the old architecture forced is reconsidered, not automatically
+   reversed.** Some are still right.
 
-These are the only intended differences:
+Only interfaces this architecture touches are considered. Error handling, and
+how a session behaves when a stage reports an error, come first: they are where
+the old architecture forced the most compromises.
+
+**Timing.** A course is written around plcc-ng: a textbook, lessons,
+assignments, and exams. It next runs in Fall 2027. Changes that affect its
+instructions or expected output must be released early enough to update it.
+
+Changes proposed so far:
 
 | Situation in `plcc-rep` | Today | After |
 | --- | --- | --- |
