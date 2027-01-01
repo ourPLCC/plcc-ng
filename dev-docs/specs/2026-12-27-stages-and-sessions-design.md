@@ -14,14 +14,13 @@ disagree, this one is newer.
 - Stages are shared code; pipe commands and interactive commands are separate
   front ends (see Approaches).
 - The three rules under "What may change".
-- Semantics may print. `_run()` keeps one declared return type, because
-  statically typed languages need it.
+- Semantics may print. `_run()` still returns a string in every language, and an
+  empty string prints nothing.
 - Pipe commands stop at the first error with a nonzero exit, which makes them
   the tools for grading.
 
 **Open**
 
-- What `_run()` returns when it has printed everything it has to say.
 - The role of stdout, stderr, and exit status in the interactive commands,
   including which stream carries errors in the user's input.
 - Whether interactive commands need JSON output at all, and what
@@ -105,6 +104,7 @@ Changes proposed so far:
 | Situation in `plcc-rep` | Today | After |
 | --- | --- | --- |
 | Semantics print `7` with no newline, then return `nil` | `7` and `nil` on separate lines | `7nil` |
+| `_run()` returns an empty string | a blank line | nothing |
 | Semantics exit the process with status 0 | "interpreter exited unexpectedly", status 1 | the session ends quietly, status 0 |
 | Semantics exit the process with another status | the same message, status 1 | a message naming the status, and that status |
 | Semantics read standard input | not possible | possible when stdin is not the program source |
@@ -184,7 +184,8 @@ The commands take the arguments they take today.
   At the first error, including incomplete input, it writes the error to stderr
   and exits 1.
 - **`plcc-lang-run`** runs each tree and writes plain text to stdout: whatever
-  the program prints, then each result on a line of its own. At the first error
+  the program prints, then each result on a line of its own, or nothing if the
+  result is an empty string. At the first error
   it writes the message to stderr and exits 1. Its stdin carries the trees, so
   a program run this way cannot read input.
 
@@ -240,6 +241,17 @@ From the interpreter:
 The last four mean what they mean today. The interpreter answers each `run` with
 exactly one of them, and `plcc-rep` waits for the answer before it sends the
 next `run`.
+
+### What `_run()` returns
+
+`_run()` returns a string in every language, and may also print. An empty string
+prints nothing, so semantics that print everything themselves end with
+`return ""`. Returning anything else is still a specification error, which
+catches a forgotten `return`.
+
+`void` was considered, since it suits semantics that only print. It was rejected
+because it breaks every existing Java specification, Haskell's pure `_run` can
+produce output only by returning it, and a returned answer is easier to test.
 
 ### Printed output
 
