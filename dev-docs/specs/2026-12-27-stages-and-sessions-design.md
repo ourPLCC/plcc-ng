@@ -437,7 +437,8 @@ candidates are:
   end never appears.
 - **A socket on the local machine.** It works alike on every system. The risks
   are Windows firewall prompts, and that Haskell needs another package, since
-  its `base` library has no sockets. Because any local user can connect to a
+  its `base` library has no sockets. That cost is small: generated interpreters
+  already depend on `aeson`, which brings about 40 packages. Because any local user can connect to a
   local port, the interpreter would have to prove itself with a secret from
   `plcc-rep`.
 
@@ -447,6 +448,24 @@ prompt, if both sides notice when the other ends, and if ^C still works. If both
 pass, named pipes are preferred, since they add no dependency. If neither passes
 everywhere, this section is redesigned before any of it is built. The result is
 recorded here.
+
+| System | Named pipes | Local socket |
+| --- | --- | --- |
+| Linux | pass, all four languages | pass, all four languages |
+| macOS | not yet run | not yet run |
+| Windows | not yet run | not yet run |
+
+The test also covers a one-megabyte message, text that is not ASCII, the order
+of printed text and answers, reading stdin, a program that exits or never
+connects, and `plcc-rep` being killed. It starts each program directly, not
+through `plcc-lang-run`. Two things it showed:
+
+- With named pipes on Linux, `plcc-rep` must hold both ends of the pipe it
+  writes to until the program is ready. Otherwise opening it can block, or the
+  program can see a false end of input.
+- With sockets, Haskell took about 42 ms for each answer, against less than 1 ms
+  for everything else. The likely cause is how TCP delays small writes, which an
+  option turns off.
 
 ## Keeping services within reach
 
