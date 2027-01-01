@@ -464,8 +464,7 @@ through `plcc-lang-run`. Two things it showed:
   writes to until the program is ready. Otherwise opening it can block, or the
   program can see a false end of input.
 - With sockets, Haskell took about 42 ms for each answer, against less than 1 ms
-  for everything else. The likely cause is how TCP delays small writes, which an
-  option turns off.
+  for everything else, until its socket set `NoDelay`. Then it took 0.16 ms.
 
 ## Keeping services within reach
 
