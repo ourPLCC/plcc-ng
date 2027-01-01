@@ -452,7 +452,7 @@ recorded here.
 | System | Named pipes | Local socket |
 | --- | --- | --- |
 | Linux | pass, all four languages | pass, all four languages |
-| macOS | not yet run | not yet run |
+| macOS (Intel) | pass in Python, Java, and JavaScript; Haskell not run | the same |
 | Windows | not yet run | not yet run |
 
 The test also covers a one-megabyte message, text that is not ASCII, the order
