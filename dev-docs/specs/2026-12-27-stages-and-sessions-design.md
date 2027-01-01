@@ -262,7 +262,9 @@ these markers the last command's status is enough, in any shell. The exception i
 a program whose semantics exit by themselves: its own status is the last one,
 even if an earlier stage failed.
 
-`--trace` still adds trace records to stdout. Tool failures, such as a missing
+`--trace` still adds trace records to stdout, and is the only thing that does.
+Today `plcc-trees` also writes them, without being asked, for a program with a
+syntax error, and the interpreter mistakes them for trees. Tool failures, such as a missing
 file, go to stderr with a nonzero exit, as they do today.
 
 ## Errors in the interactive commands
