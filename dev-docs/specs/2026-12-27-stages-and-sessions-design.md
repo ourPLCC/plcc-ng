@@ -6,7 +6,7 @@ commands under it) is not changed.
 
 ## Working notes
 
-*Remove this section, and `dev-docs/experiments/`, before merging.*
+*Remove this section before merging.*
 
 **Settled**
 
@@ -38,8 +38,7 @@ commands under it) is not changed.
 
 **Open**
 
-- Nothing in the design. The two-way pipes that Haskell needs on Windows have
-  still to be confirmed there with the other three languages.
+- Nothing. The design waits for approval.
 
 ## Purpose
 
@@ -439,7 +438,7 @@ a small program in each language:
 | --- | --- | --- |
 | Linux | pass in all four languages | pass in all four languages |
 | macOS (Intel) | pass in Python, Java, and JavaScript; Haskell not run | the same |
-| Windows 11 | pass in Python, Java, and JavaScript; Haskell passes with two-way pipes | pass in Python, Java, and JavaScript; Haskell passes after two fixes |
+| Windows 11 | pass in all four languages, with two-way pipes | pass in Python, Java, and JavaScript; Haskell passes after two fixes |
 
 It covered a one-megabyte message, text that is not ASCII, the order of printed
 text and answers, reading stdin, a program that exits or never connects,
