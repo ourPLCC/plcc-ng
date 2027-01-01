@@ -6,7 +6,7 @@ commands under it) is not changed.
 
 ## Working notes
 
-*Remove this section before merging.*
+*Remove this section, and `dev-docs/experiments/`, before merging.*
 
 **Settled**
 
