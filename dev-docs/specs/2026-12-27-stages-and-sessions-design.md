@@ -24,13 +24,14 @@ disagree, this one is newer.
 - Interactive commands carry on after an error, wherever the input comes from,
   and exit 1 at the end if a file or pipe had one (see "Errors in the
   interactive commands").
-- Interactive commands have no JSON output. JSON is the data format between pipe
-  commands.
+- Interactive commands have no JSON output. `plcc-tokens` and `plcc-trees` write
+  only JSON, and `plcc-lang-run` writes plain text.
+- `plcc-lang-run --trees=FILE` reads trees from a file, so that the program can
+  read stdin.
 
 **Open**
 
 - How error positions map back to a program pasted into a session.
-- How a program in a hand-built pipeline can read the user's input.
 - What carries the session channel.
 
 ## Purpose
@@ -193,7 +194,8 @@ plcc-tokens plcc-ng/spec.json prog \
   | plcc-lang-run --target=Python --output=plcc-ng/Python
 ```
 
-The commands take the arguments they take today.
+The commands take the arguments they take today, and `plcc-lang-run` gains
+`--trees=FILE`.
 
 - **`plcc-tokens`** writes token records. At the first lexical error it writes
   the error to stderr and exits 1.
@@ -203,8 +205,26 @@ The commands take the arguments they take today.
 - **`plcc-lang-run`** runs each tree and writes plain text to stdout: whatever
   the program prints, then each result on a line of its own, or nothing if the
   result is an empty string. At the first error
-  it writes the message to stderr and exits 1. Its stdin carries the trees, so
-  a program run this way cannot read input.
+  it writes the message to stderr and exits 1.
+
+**`plcc-tokens` and `plcc-trees` write only JSON,** one record to a line, with no
+option for another format and no change of format on a terminal. Stages then join
+with no options, and what someone sees on screen is what the next stage
+receives. `plcc-scan` and `plcc-parse` are the readable versions.
+
+**`--trees=FILE` lets the program read input.** By default the
+generated program reads every tree from stdin before it runs the first, so
+semantics that read input see end of file rather than a tree. Given a file, it
+reads the trees from there and leaves stdin to the semantics:
+
+```bash
+plcc-lang-run --target=Python --output=plcc-ng/Python --trees=trees.json < input.txt
+```
+
+A grading script can build the trees once and run them against several inputs.
+`plcc-lang-run` passes the option to `plcc-<lang>-run`, which passes it to the
+generated program. Only an ordinary file is promised to work, not a shell's
+`<(...)`.
 
 **Stages do not mistake cut-off input for complete input.** `plcc-tokens` ends a
 successful stream with its `eof` token, as it does today, and omits it after an
@@ -425,6 +445,8 @@ pipe commands.
   0 and another status, and reading input.
 - **No hangs.** Tests that start an interpreter run under a timeout, including
   one whose interpreter ends before it opens the channel.
+- **Input in a pipeline.** Every runtime whose semantics can read input is tested
+  with `--trees=FILE`, and without it, where a read gives end of file.
 - **Each pipe command** is tested alone for its output, its stderr, and its exit
   status, and for a token stream with no `eof`.
 
