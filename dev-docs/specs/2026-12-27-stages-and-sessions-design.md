@@ -257,7 +257,9 @@ line, that its input ended early, and exits 1. This also catches an incomplete
 file given to `--trees`.
 
 A shell reports only the last command's status unless `pipefail` is set. With
-these markers the last command's status is enough, in any shell.
+these markers the last command's status is enough, in any shell. The exception is
+a program whose semantics exit by themselves: its own status is the last one,
+even if an earlier stage failed.
 
 `--trace` still adds trace records to stdout. Tool failures, such as a missing
 file, go to stderr with a nonzero exit, as they do today.
