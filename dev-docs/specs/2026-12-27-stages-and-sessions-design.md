@@ -29,6 +29,10 @@ commands under it) is not changed.
   read stdin.
 - Line numbers count through a whole session, and a scanning or parsing error
   shows the offending line (see "Error positions").
+- `plcc-tokens` writes each source line once, as its own record, so that
+  `plcc-trees` can show it in an error.
+- A successful stream of trees ends with a marker, so that any failure reaches
+  the end of a pipeline.
 
 **Open**
 
@@ -178,8 +182,9 @@ number its lines continuously.
 
 **Parsing treats a lexical error as the end of what it can trust.** It yields the
 programs that were complete before the error, then the error. If the last of them
-could have been extended by more input, it is not yielded, because the bad
-character may have been part of it.
+could have been extended by more input, it is not yielded, because the error may
+be in the middle of it. In a language with `+`, `1 @ + 2` runs nothing. A
+misplaced token there already has that effect.
 
 The interactive commands call this code directly. They still scan and parse the
 whole buffer after each line, which keeps the current behavior of evaluating
@@ -197,8 +202,9 @@ plcc-tokens plcc-ng/spec.json prog \
 The commands take the arguments they take today, and `plcc-lang-run` gains
 `--trees=FILE`.
 
-- **`plcc-tokens`** writes token records. At the first lexical error it writes
-  the error to stderr and exits 1.
+- **`plcc-tokens`** writes token records, and a line record before the tokens of
+  each line. At the first lexical error it writes the error to stderr and exits
+  1.
 - **`plcc-trees`**, and any parser plugin, writes each tree as it is completed.
   At the first error, including incomplete input, it writes the error to stderr
   and exits 1.
@@ -226,17 +232,32 @@ A grading script can build the trees once and run them against several inputs.
 generated program. Only an ordinary file is promised to work, not a shell's
 `<(...)`.
 
-**Stages do not mistake cut-off input for complete input.** `plcc-tokens` ends a
-successful stream with its `eof` token, as it does today, and omits it after an
-error. A parser that reaches the end of its input without seeing `eof` reports
-that the token stream is incomplete and exits 1. It still writes the trees that
-were complete, but not a last one that more input could have extended.
+**Line records** carry the source text once, so that tokens stay small and
+`plcc-trees` can show the offending line without opening the source, which may
+have been piped in or edited since:
 
-**A pipeline's exit status needs care.** Trees have no end marker, so when the
-parser fails, the interpreter runs the trees it received and exits 0. A shell
-reports only the last command's status unless `pipefail` is set. The
-documentation says so, and shows graders either to set it or to run the stages
-one at a time with files between them.
+```json
+{"kind": "line", "file": "prog", "line": 2, "text": "add1(x, @)"}
+```
+
+A line without tokens has no record. Parser plugins receive these records.
+
+**A failure reaches the end of the pipeline.** A successful stream says that it
+is complete, and a stage that does not see this exits 1:
+
+- `plcc-tokens` ends with its `eof` token, as it does today, and omits it after
+  an error.
+- `plcc-trees`, and any parser plugin, ends with `{"kind": "end"}`, and omits it
+  after an error.
+
+A stage whose input is cut off first does what it can. `plcc-trees` writes the
+trees that were complete, but not a last one that more input could have extended.
+`plcc-lang-run` runs the trees it received. Then each reports on stderr, in one
+line, that its input ended early, and exits 1. This also catches an incomplete
+file given to `--trees`.
+
+A shell reports only the last command's status unless `pipefail` is set. With
+these markers the last command's status is enough, in any shell.
 
 `--trace` still adds trace records to stdout. Tool failures, such as a missing
 file, go to stderr with a nonzero exit, as they do today.
@@ -312,10 +333,9 @@ In a session, the number cannot match the line in a file the user pasted from.
 The text of the line can be searched for. Lines the semantics read as input are
 not counted.
 
-Among the pipe commands, `plcc-tokens` shows the line too. `plcc-trees` gives
-only the position, because it sees tokens and not the source, and repeating the
-source line in every token would clutter the data. Errors from the semantics
-carry no position, and that does not change.
+The pipe commands show errors the same way; `plcc-trees` takes the line from the
+line records. Errors from the semantics carry no position, and that does not
+change.
 
 ## The interpreter
 
@@ -473,21 +493,23 @@ For the interpreter, two ways of handling printed output were considered:
    rest of the interactive error handling: streams, exit statuses, and positions.
 5. **Pipe command defaults.** Change how `plcc-tokens`, `plcc-trees`,
    `plcc-parser-table`, and `plcc-lang-run` report errors, and make
-   `plcc-lang-run` print plain text and accept `--trees`.
+   `plcc-lang-run` print plain text and accept `--trees`. Add the line records and
+   the end marker.
 
 Steps 3, 4, and 5 are breaking changes. Step 3 breaks third-party language
 extensions, which must accept `--session`; there is no fallback to the old
 protocol. Step 4 breaks scripts that read errors from the interactive commands'
 stdout or rely on their exit status. Step 5 breaks scripts that read errors or
-results as records from the pipe commands.
+results as records from the pipe commands, and third-party parser plugins, which
+must accept line records and write the end marker.
 
 ## Testing
 
 - **Only intended changes.** The recorded sessions from step 1 pass after every
   step, apart from the differences listed in this document.
 - **The two routes agree.** For a set of specifications and inputs, the pipeline
-  and `plcc-rep` give the same results, and the same message and position
-  for the first error.
+  and `plcc-rep` give the same results, and the same message, position,
+  and line for the first error.
 - **Every runtime** is tested for each answer. Python, Java, and JavaScript are
   also tested for a partial line, output followed by an error, exits with status
   0 and another status, and reading input.
@@ -498,7 +520,8 @@ results as records from the pipe commands.
 - **Input in a pipeline.** Every runtime whose semantics can read input is tested
   with `--trees=FILE`, and without it, where a read gives end of file.
 - **Each pipe command** is tested alone for its output, its stderr, and its exit
-  status, and for a token stream with no `eof`.
+  status, and for input that is cut off before its end marker. A failure in each
+  stage is tested to give the whole pipeline a nonzero status without `pipefail`.
 
 ## Documentation
 
