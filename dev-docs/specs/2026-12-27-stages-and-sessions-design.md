@@ -28,10 +28,11 @@ disagree, this one is newer.
   only JSON, and `plcc-lang-run` writes plain text.
 - `plcc-lang-run --trees=FILE` reads trees from a file, so that the program can
   read stdin.
+- Line numbers count through a whole session, and a scanning or parsing error
+  shows the offending line (see "Error positions").
 
 **Open**
 
-- How error positions map back to a program pasted into a session.
 - What carries the session channel.
 
 ## Purpose
@@ -181,6 +182,9 @@ An error in the user's input is an outcome, because it is an expected result of
 scanning or parsing. Exceptions are for failures of the tool, such as an
 unreadable analysis file.
 
+The caller says which line number the input starts at, so that a session can
+number its lines continuously. Errors carry the text of their line.
+
 The interactive commands call this code directly. They still scan and parse the
 whole buffer after each line, which keeps the current behavior of evaluating
 complete programs and holding the rest. The `hold` record and the
@@ -265,6 +269,29 @@ dropping the rest of typed input, it returns to the prompt.
 | Semantics exit by themselves | 1 | **the status they chose** |
 
 All of these errors go to stderr.
+
+### Error positions
+
+**Standard input is one source, so its lines are numbered once.** Today each
+input typed at the prompt starts again at line 1. Instead, the count continues
+through the session, and includes lines that were dropped after an error. Piped
+input is already numbered this way. Each file still starts at line 1. The same
+numbers appear in the tokens and trees that `plcc-scan` and `plcc-parse` print.
+
+**A scanning or parsing error shows the line it is on,** with a caret under the
+column:
+
+```text
+-:2:9: error: unrecognized character '@'
+    add1(x, @)
+            ^
+```
+
+In a session, the number cannot match the line in a file the user pasted from.
+The text of the line can be searched for. The pipe commands show errors the same
+way. Errors from the semantics carry no position, and that does not change.
+
+### Carrying on
 
 **Stopping at the first error in a file or pipe was considered,** since it would
 match the pipe commands. It was rejected because people use these commands to
@@ -464,6 +491,8 @@ pipe commands.
 ## Left to the builder
 
 - Names and locations of modules and classes for the stage code.
+- How the caret lines up when the line contains tabs, and how a very long line is
+  shortened.
 - How `-v` events are produced once scanning and parsing are in-process.
 - The exact wording of new messages.
 
