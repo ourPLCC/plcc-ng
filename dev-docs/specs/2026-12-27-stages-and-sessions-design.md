@@ -1,0 +1,385 @@
+# Stages and sessions
+
+An architecture for the parts of plcc-ng that process a user's program:
+scanning, parsing, and running. Building a specification (`plcc-make` and the
+commands under it) is not changed.
+
+## Purpose
+
+PLCC helps people learn how languages are processed by letting them build a
+language, use it, and look inside each step. When production concerns conflict
+with clarity, clarity wins.
+
+That asks for two things at once:
+
+- **Pipe commands.** Someone can run, inspect, test, or grade one stage, and
+  can join stages by hand: scan, then parse, then interpret.
+- **Interactive commands.** Someone can use `plcc-scan`, `plcc-parse`, and
+  `plcc-rep` without knowing that stages, records, or protocols exist.
+
+## Problem
+
+One model, the JSON filter, serves both today. It suits a stage that turns one
+input into one output and stops. It does not suit a session, which outlives
+errors, reads input a line at a time, and hosts a running program. The
+mismatch shows up as special cases:
+
+- **Errors.** A session must continue after an error, so `plcc-tokens` and
+  `plcc-trees` write errors to stdout as records and exit 0. Run by hand, a
+  stage that failed looks as if it succeeded.
+- **Incomplete input.** After each line, `plcc-rep` and `plcc-parse` start the
+  scanner and parser again on the whole buffer. The parser marks trees that
+  could still grow with `hold` records, and the caller discards or replays the
+  rest.
+- **The running program.** Its stdin carries trees and its stdout carries
+  records. A `print` in the semantics mixes with the records, a deliberate exit
+  is reported as a crash, and the program cannot read input at all.
+
+## Goals
+
+- Each pipe command behaves as a normal command-line tool: data on stdout,
+  errors on stderr, nonzero exit on failure.
+- Semantics code can print and exit in the ordinary way for its language.
+- Errors and incomplete input are ordinary values inside the interactive
+  commands, not records to be recognized in a stream.
+- A stage is defined by the data it takes and gives, not by how it is run, so
+  that a stage could later be generated, replaced, or run as a service.
+
+## Non-goals
+
+- Generating scanners or parsers in the target language, or producing a single
+  executable from a specification.
+- Running the scanner or parser as services, or letting `plcc-rep` select a
+  different scanner or parser.
+- Changing how a specification is built, or the diagram commands.
+- Letting Haskell semantics print. `_run` is pure there and stays so.
+
+## Constraint: existing work keeps working
+
+Existing specifications and interactive sessions behave the same, except where
+a bug is deliberately fixed. In particular, these do not change:
+
+- the `.plcc` format, and the rule that `_run()` returns a string;
+- the options and prompts of `plcc-scan`, `plcc-parse`, and `plcc-rep`;
+- the text they print for tokens, trees, results, and errors, including the
+  stage names in error messages, such as `plcc-parser-table:`;
+- which stream that text goes to: errors in the user's language or input stay
+  on stdout in the interactive commands;
+- whether a session continues after an error, and the exit status that follows.
+
+These are the only intended differences:
+
+| Situation in `plcc-rep` | Today | After |
+| --- | --- | --- |
+| Semantics print `7` with no newline, then return `nil` | `7` and `nil` on separate lines | `7nil` |
+| Semantics exit the process with status 0 | "interpreter exited unexpectedly", status 1 | the session ends quietly, status 0 |
+| Semantics exit the process with another status | the same message, status 1 | a message naming the status, and that status |
+| Semantics read standard input | not possible | possible when stdin is not the program source |
+| `--verbose-format=json`, and semantics print | raw text among the JSON records | an `output` record |
+
+The events shown by `-v` describe how the commands work inside. They may change
+with it.
+
+**An anti-goal:** no beginner should meet a protocol, a mode flag, or a JSON
+record in order to use an interactive command.
+
+## Architecture
+
+```text
+   plcc-tokens   plcc-trees            plcc-scan  plcc-parse  plcc-rep
+        |             |                      |        |           |
+        |       parser plugin                |        |           |
+        |             |                      |        |           |
+        +-------------+----------+-----------+--------+-----------+
+                                 |                                |
+                       scanning and parsing               session protocol
+                          (Python code)                           |
+                                                             interpreter
+                                                       (generated program)
+```
+
+Three parts:
+
+1. **Stage code.** Scanning and parsing are Python code that neither prints,
+   exits, nor starts processes.
+2. **Front ends.** Pipe commands and interactive commands are separate, thin
+   users of that code. Each decides for itself how to show an outcome and
+   whether to go on.
+3. **The interpreter.** It is written in the target language, so it must be
+   another process. It is the only place a session needs a protocol.
+
+## Stage code
+
+**Scanning** takes the lexical rules and source lines, and yields tokens, skips,
+and lexical errors in order. `plcc.scan.scanner.Scanner` already does this.
+
+**Parsing** takes the LL(1) analysis and tokens, and yields one outcome for each
+program in the input:
+
+| Outcome | Meaning | Carries |
+| --- | --- | --- |
+| tree | a complete program | the tree, and whether more input could extend it |
+| incomplete | a valid start that ran out of input | where it starts, and the error to show if no more is coming |
+| error | a lexical or syntax error | message, stage, and location |
+
+`plcc.parser.predictive_parser.parse` parses one program. The logic around it,
+for several programs, empty input, and a grammar that matches nothing, is in
+`plcc-parser-table`'s `main` and moves into the stage code.
+
+An error in the user's input is an outcome, because it is an expected result of
+scanning or parsing. Exceptions are for failures of the tool, such as an
+unreadable analysis file.
+
+The interactive commands call this code directly. They still scan and parse the
+whole buffer after each line, which keeps the current behavior of evaluating
+complete programs and holding the rest. The `hold` record and the
+`--hold-markers` option are removed.
+
+## Pipe commands
+
+```bash
+plcc-tokens plcc-ng/spec.json prog \
+  | plcc-trees --ll1=plcc-ng/ll1.json \
+  | plcc-lang-run --target=Python --output=plcc-ng/Python
+```
+
+The commands take the arguments they take today.
+
+- **`plcc-tokens`** writes token records. At the first lexical error it writes
+  the error to stderr and exits 1.
+- **`plcc-trees`**, and any parser plugin, writes each tree as it is completed.
+  At the first error, including incomplete input, it writes the error to stderr
+  and exits 1.
+- **`plcc-lang-run`** runs each tree and writes plain text to stdout: whatever
+  the program prints, then each result on a line of its own. At the first error
+  it writes the message to stderr and exits 1. Its stdin carries the trees, so
+  a program run this way cannot read input.
+
+**Stages do not mistake cut-off input for complete input.** `plcc-tokens` ends a
+successful stream with its `eof` token, as it does today, and omits it after an
+error. A parser that reaches the end of its input without seeing `eof` reports
+that the token stream is incomplete, writes no trees, and exits 1. Trees have no
+such marker: in a pipeline whose parser fails, the interpreter runs the trees it
+received. A shell reports only the last command's status unless `pipefail` is
+set, and the documentation says so.
+
+`--trace` still adds trace records to stdout. Tool failures, such as a missing
+file, go to stderr with a nonzero exit, as they do today.
+
+## The interpreter
+
+### Two modes
+
+By default a generated interpreter is a pipe command, as described above. Given
+`--session=ADDRESS`, it is one end of a session. `plcc-lang-run` passes the
+option to `plcc-<lang>-run`, which passes it to the generated program. The
+option is for other tools, and only the extension guide and command reference
+describe it.
+
+### The channel
+
+In a session, the protocol has a channel of its own:
+
+```text
+plcc-rep  <-- trees, results, errors -->  interpreter
+terminal  <-- ordinary stdin/stdout  -->  interpreter
+```
+
+The channel is an ordered, two-way stream of UTF-8 lines, each one JSON object.
+Unknown fields are ignored, so that fields can be added later.
+
+From `plcc-rep`:
+
+```json
+{"kind": "run", "tree": {"kind": "tree"}}
+```
+
+From the interpreter:
+
+| Record | When |
+| --- | --- |
+| `{"kind": "ready", "protocol": 1}` | once, after the generated classes load |
+| `{"kind": "result", "value": "..."}` | `_run()` returned a string |
+| `{"kind": "error", "type": "...", "message": "..."}` | `_run()` raised a `LanguageError` |
+| `{"kind": "runtime_error", "type": "...", "message": "..."}` | `_run()` raised anything else |
+| `{"kind": "specification_error", "type": "...", "message": "..."}` | the tree could not be loaded, or `_run()` did not return a string |
+
+The last four mean what they mean today. The interpreter answers each `run` with
+exactly one of them, and `plcc-rep` waits for the answer before it sends the
+next `run`.
+
+### Printed output
+
+The program's stdout and stderr are `plcc-rep`'s own, so text appears as the
+program prints it, partial lines included. To keep the order right:
+
+- the interpreter makes sure everything the program printed has been written
+  before it sends its answer;
+- `plcc-rep` flushes its own output before it sends a `run`.
+
+Printed text that precedes an error stays visible.
+
+**With `--verbose-format=json`,** stdout must contain only records, so
+`plcc-rep` sends the program's stdout to a temporary file. After each answer it
+reads what was added and, if there is any, prints
+`{"kind": "output", "text": "..."}` before the answer's own record. The file
+avoids the race between two pipes, where an answer can arrive before the text
+printed ahead of it. `output` is a record `plcc-rep` prints, not one the
+interpreter sends.
+
+### Input
+
+The interpreter inherits `plcc-rep`'s stdin. A program can read from the terminal
+in an interactive session, or from piped input when the source comes from files.
+When the source itself is piped into `plcc-rep`, that input has been used up and
+the program sees end of file.
+
+### Ending
+
+- **`plcc-rep` is done.** It closes the channel, and the interpreter exits 0.
+- **The program exits by itself.** The channel closes before an answer arrives.
+  `plcc-rep` runs nothing further. If the status is 0, it exits 0 and says
+  nothing. If the status is another number, it reports on stderr that the
+  interpreter exited with that status, and exits with it.
+- **^C.** `plcc-rep` exits 130, as it does today.
+- **The interpreter ends before it is ready.** This is a specification error, as
+  it is today. If the cause is an extension that does not accept `--session`,
+  the message says that the extension needs updating.
+
+`plcc-rep` must never wait forever on an interpreter that has ended, including
+one that ends before it opens the channel.
+
+### What carries the channel
+
+This is open, and is settled by a throwaway test before the interpreter work is
+planned. Passing an extra file descriptor is ruled out: Python cannot do it on
+Windows, and Java has no standard way to open a descriptor by number. The
+candidates are:
+
+- **Named pipes,** opened by path like files. They need no networking code. The
+  risks are how each language opens them on Windows, and opening one whose other
+  end never appears.
+- **A socket on the local machine.** It works alike on every system. The risks
+  are Windows firewall prompts, and that Haskell needs another package, since
+  its `base` library has no sockets. Because any local user can connect to a
+  local port, the interpreter would have to prove itself with a secret from
+  `plcc-rep`.
+
+The test runs a small echo program in Python, Java, JavaScript, and Haskell, on
+Linux, macOS, and native Windows. A candidate passes if every pair works with no
+prompt, if both sides notice when the other ends, and if ^C still works. If both
+pass, named pipes are preferred, since they add no dependency. If neither passes
+everywhere, this section is redesigned before any of it is built. The result is
+recorded here.
+
+## Keeping services within reach
+
+A stage has a defined input and a defined set of outcomes, whatever runs it. If
+replaceable scanners or parsers are wanted later, a service can stand behind the
+same interface as the stage code, and the session protocol is the pattern to
+extend. Nothing else is built for that now: no request numbers, no capability
+negotiation, and no options that select a service.
+
+## Approaches
+
+- **Shared stage code with two kinds of front end** (chosen). Each front end
+  gets the behavior that suits it, and most of the protocol disappears. The cost
+  is that `plcc-rep` is no longer literally the pipeline, so tests must show
+  that the two routes agree.
+- **Mode options on every command.** Pipe commands would behave normally by
+  default and speak records when a parent asks. This fixes use by hand, but
+  moves the special cases behind an option rather than removing them.
+- **Every stage as a long-lived service.** One message protocol would cover
+  scanning, parsing, and running, and any stage could be in any language. It
+  would need the most machinery, and every stage would still need a second mode
+  to work in a pipe. Nothing planned needs it now.
+
+For the interpreter, two ways of handling printed output were considered:
+
+- **A separate channel for the protocol** (chosen). Printing, exiting, and
+  reading input work without the runtimes imitating them.
+- **Replacing the target language's print functions,** so that each write
+  becomes a record. This needs no new channel, but each runtime must intercept
+  every way of writing, and input remains impossible.
+
+## Order of work
+
+Each step leaves the interactive commands working.
+
+1. **Safety net.** Collect the sessions that must not change: the textbook's
+   examples, the documentation fixtures, and the `languages-ng` tests. Record
+   what they print now.
+2. **Channel test,** as described above.
+3. **Interpreter sessions.** Add `--session` to `plcc-lang-run` and the four
+   language extensions, and move `plcc-rep` to it. The default mode does not
+   change yet.
+4. **Stage code.** Move the parsing logic out of `plcc-parser-table`, and have
+   `plcc-scan`, `plcc-parse`, and `plcc-rep` call the stage code.
+5. **Pipe command defaults.** Change how `plcc-tokens`, `plcc-trees`,
+   `plcc-parser-table`, and `plcc-lang-run` report errors, and make
+   `plcc-lang-run` print plain text.
+
+Steps 3 and 5 are breaking changes. Step 3 breaks third-party language
+extensions, which must accept `--session`; there is no fallback to the old
+protocol. Step 5 breaks scripts that read errors or results as records from the
+pipe commands.
+
+## Testing
+
+- **Nothing changed.** The recorded sessions from step 1 pass after every step,
+  apart from the differences listed in this document.
+- **The two routes agree.** For a set of specifications and inputs, the pipeline
+  and `plcc-rep` give the same results, and the same message for the first
+  error.
+- **Every runtime** is tested for each answer. Python, Java, and JavaScript are
+  also tested for a partial line, output followed by an error, exits with status
+  0 and another status, and reading input.
+- **No hangs.** Tests that start an interpreter run under a timeout, including
+  one whose interpreter ends before it opens the channel.
+- **Each pipe command** is tested alone for its output, its stderr, and its exit
+  status, and for a token stream with no `eof`.
+
+## Documentation
+
+- The language guide says that semantics may print, that printed text comes
+  before the result, and that `_run()` still returns a string.
+- The command reference, the page on how the commands fit together, and the
+  language and parser extension guides describe the new behavior.
+- The migration guide covers both breaking changes.
+
+## Left to the builder
+
+- Names and locations of modules and classes for the stage code.
+- How `-v` events are produced once scanning and parsing are in-process.
+- The exact wording of new messages.
+
+## Supersedes
+
+- [2026-04-12-multi-lang-pipeline.md](2026-04-12-multi-lang-pipeline.md), in
+  part: section 6, where it has the interactive commands compose scanning and
+  parsing from subprocesses; section 8 on interpreter runtime errors; section
+  10; and the parts of sections 13.1 and 14 that say what a parser plugin
+  accepts and writes, and what a generated interpreter reads and writes. Its
+  rule that a failed stage writes to stderr and exits nonzero, which later specs
+  set aside, applies again to the pipe commands.
+- [2026-05-07-scan-errors-inline-design.md](2026-05-07-scan-errors-inline-design.md),
+  in part: `plcc-tokens` no longer writes errors to stdout or exits 0 after one.
+  `plcc-scan` still shows every lexical error in place.
+- [2026-05-15-plcc-trees-error-handling-design.md](2026-05-15-plcc-trees-error-handling-design.md),
+  in part: `plcc-trees` no longer writes error records to stdout. Several trees
+  per input, and the token that ends a stream, stand.
+- [2026-05-24-first-error-wins-design.md](2026-05-24-first-error-wins-design.md),
+  in part: `plcc-parser-table` no longer receives or passes on lexical errors.
+  The interactive commands still show only the first error.
+- [2026-06-17-093-incremental-parsing-repl-design.md](2026-06-17-093-incremental-parsing-repl-design.md),
+  in part: how the parser signals input to hold. The behavior stands.
+- [2026-06-27-rep-error-taxonomy-design.md](2026-06-27-rep-error-taxonomy-design.md),
+  in part: the protocol runs on its own channel rather than on stdout.
+- [2026-07-23-issues-162-165-run-contract-design.md](2026-07-23-issues-162-165-run-contract-design.md),
+  in part: the rule that `_run()` must never write to stdout. The rule that it
+  returns a string stands.
+- [2026-12-21-rep-runtime-errors-design.md](2026-12-21-rep-runtime-errors-design.md),
+  in part: records are no longer sent on stdout, and extensions that do not
+  change no longer keep working.
+- [2026-12-25-rep-partial-stdout-line-design.md](2026-12-25-rep-partial-stdout-line-design.md),
+  entirely: printed text no longer shares a stream with records.
