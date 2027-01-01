@@ -33,11 +33,11 @@ commands under it) is not changed.
   `plcc-trees` can show it in an error.
 - A successful stream of trees ends with a marker, so that any failure reaches
   the end of a pipeline.
+- Steps 3 to 5 are released together as 3.0.0, by the end of April 2027.
 
 **Open**
 
 - What carries the session channel.
-- The order of work and the releases.
 
 ## Purpose
 
@@ -480,7 +480,7 @@ For the interpreter, two ways of handling printed output were considered:
 
 ## Order of work
 
-*Not yet discussed.* Each step leaves the interactive commands working.
+Each step leaves the interactive commands working.
 
 1. **Safety net.** Collect sessions from the textbook, the course's assignments
    and demos, the documentation fixtures, and the `languages-ng` tests. Record
@@ -504,6 +504,25 @@ protocol. Step 4 breaks scripts that read errors from the interactive commands'
 stdout or rely on their exit status. Step 5 breaks scripts that read errors or
 results as records from the pipe commands, and third-party parser plugins, which
 must accept line records and write the end marker.
+
+### Releases
+
+**Steps 3 to 5 are released together as 3.0.0,** so that course materials and
+extensions are updated once rather than three times. The target is the end of
+April 2027, which leaves time to update the course before Fall 2027.
+
+- The channel test comes first in practice, since only its result could force a
+  redesign.
+- Steps 1 and 2 merge to `main` as usual, since they change nothing for users.
+- Merging to `main` releases, so steps 3 to 5 collect on a shared branch named
+  `3.0`, with one pull request for each step. Fixes to 2.x still go to `main`
+  and are merged into `3.0`.
+- `CONTRIBUTING.md` says there is no shared integration branch. It records this
+  exception and its reason while the branch exists.
+- The CI and documentation test workflows run only on pull requests into `main`.
+  They must also run on pull requests into `3.0`.
+- Before the release, `plcc-rep` is tried on native Windows and macOS with each
+  language: printing, reading input, and ^C.
 
 ## Testing
 
