@@ -27,6 +27,9 @@ commands under it) is not changed.
   only JSON, and `plcc-lang-run` writes plain text.
 - `plcc-lang-run --trees=FILE` reads trees from a file, so that the program can
   read stdin.
+- A program fails if an exception escapes `_run()`. A session continues for as
+  long as the interpreter is running. An escaped exception shows a full
+  traceback, except `LanguageError`, which shows only its message.
 - Line numbers count through a whole session, and a scanning or parsing error
   shows the offending line (see "Error positions").
 - `plcc-tokens` writes each source line once, as its own record, so that
@@ -264,8 +267,8 @@ even if an earlier stage failed.
 
 `--trace` still adds trace records to stdout, and is the only thing that does.
 Today `plcc-trees` also writes them, without being asked, for a program with a
-syntax error, and the interpreter mistakes them for trees. Tool failures, such as a missing
-file, go to stderr with a nonzero exit, as they do today.
+syntax error, and the interpreter mistakes them for trees. Tool failures, such as
+a missing file, go to stderr with a nonzero exit, as they do today.
 
 ## Errors in the interactive commands
 
@@ -277,9 +280,10 @@ carry on where they can. Bold marks a change from today.
 | Unrecognized character, `plcc-scan` | shown; carries on | same |
 | Unrecognized character, `plcc-parse` and `plcc-rep` | drops the rest of the file or typed input, and the results before it | drops the rest, **keeps the results before it** |
 | Syntax error | keeps the results before it, drops the rest of the file or typed input | same |
-| `LanguageError` raised by the semantics | shown; runs the next program | same |
-| Any other exception in the semantics | shown; runs the next program | same |
-| Specification error | ends the command | same |
+| `LanguageError` escapes `_run()` | its message; runs the next program | same |
+| Any other exception escapes `_run()` | `Runtime error:`, its type, and its message; runs the next program | **a full traceback**; runs the next program |
+| `_run()` returns something other than a string | `Specification error:` and a message; ends the command | a message; **runs the next program** |
+| The interpreter cannot start | `Specification error:` and a traceback; ends the command | same |
 | Semantics exit with status 0 | ends with "interpreter exited unexpectedly" | **ends quietly** |
 | Semantics exit with another status | the same message | **ends with a message naming the status** |
 | A source file does not exist | a Python traceback | **ends with a plain message** |
@@ -291,8 +295,37 @@ dropping the rest of typed input, it returns to the prompt.
 | --- | --- | --- |
 | An error in a file or pipe, and the command carried on | `plcc-scan` 0, `plcc-parse` 1, `plcc-rep` 0 | **1**, at the end |
 | An error typed at the prompt, and the command carried on | `plcc-scan` 0, `plcc-parse` 1, `plcc-rep` 0 | **0** |
-| A specification error, or a missing source file | 1 | 1 |
+| The interpreter cannot start, or a source file is missing | 1 | 1 |
 | Semantics exit by themselves | 1 | **the status they chose** |
+
+### When the semantics fail
+
+**A program fails if an exception escapes `_run()`,** or if `_run()` returns
+something other than a string. `plcc-rep` runs the next program, and a pipeline
+stops with status 1.
+
+**A session continues for as long as the interpreter is running.** It ends early
+only if the semantics exit, or the interpreter crashes or never starts. Nobody
+classifies errors by how serious they are: semantics that can go on raise, and
+semantics that cannot go on exit.
+
+**The message suits its reader:**
+
+- **`LanguageError`** shows only its message, such as `no binding for x`. It is
+  for a mistake in the user's program, where a traceback through the interpreter
+  would not help. It has no other effect.
+- **Any other exception** shows what the target language normally shows, including
+  where it happened. It is usually a mistake in the semantics. The paths are
+  those of the generated files, as they already are for errors at startup.
+
+Deprecating `LanguageError` was considered, since it no longer decides whether a
+session continues. It was kept because nothing else shows a clean message and
+still counts as a failure.
+
+Today these are three kinds of record, `error`, `runtime_error`, and
+`specification_error`. The names mix who is at fault with whether the session
+goes on, and the interpreter cannot always know who is at fault. They are
+removed.
 
 ### Why they carry on
 
@@ -304,9 +337,9 @@ wants to stop at the first error uses the pipe commands.
 
 ### Streams
 
-All of these errors go to stderr. Today, errors in the user's input or
-specification go to stdout. Using stderr is the Unix convention, and students
-should learn one that holds for the next command they meet.
+All of these errors go to stderr. Today, errors in the user's input, and most
+errors from the semantics, go to stdout. Using stderr is the Unix convention, and
+students should learn one that holds for the next command they meet.
 
 The errors went to stdout so that students who redirect output would still find
 them in the file. `> out.txt 2>&1` does that, and the documentation shows it.
@@ -339,8 +372,8 @@ The text of the line can be searched for. Lines the semantics read as input are
 not counted.
 
 The pipe commands show errors the same way; `plcc-trees` takes the line from the
-line records. Errors from the semantics carry no position, and that does not
-change.
+line records. Errors from the semantics give no position in the user's program,
+and that does not change.
 
 ## The interpreter
 
@@ -357,8 +390,8 @@ describe it.
 In a session, the protocol has a channel of its own:
 
 ```text
-plcc-rep  <-- trees, results, errors -->  interpreter
-terminal  <-- ordinary stdin/stdout  -->  interpreter
+plcc-rep  <-- trees and results ------->  interpreter
+terminal  <-- stdin, stdout, stderr --->  interpreter
 ```
 
 The channel is an ordered, two-way stream of UTF-8 lines, each one JSON object.
@@ -376,20 +409,19 @@ From the interpreter:
 | --- | --- |
 | `{"kind": "ready", "protocol": 1}` | once, after the generated classes load |
 | `{"kind": "result", "value": "..."}` | `_run()` returned a string |
-| `{"kind": "error", "type": "...", "message": "..."}` | `_run()` raised a `LanguageError` |
-| `{"kind": "runtime_error", "type": "...", "message": "..."}` | `_run()` raised anything else |
-| `{"kind": "specification_error", "type": "...", "message": "..."}` | the tree could not be loaded, or `_run()` did not return a string |
+| `{"kind": "failed"}` | the program failed, and the interpreter has written why to stderr |
 
-The last four mean what they mean today. The interpreter answers each `run` with
-exactly one of them, and `plcc-rep` waits for the answer before it sends the
-next `run`.
+The interpreter answers each `run` with exactly one `result` or `failed`, and
+`plcc-rep` waits for the answer before it sends the next `run`. The interpreter
+writes its own error messages, as an ordinary program does, so they are the same
+in a session and in a pipeline.
 
 ### What `_run()` returns
 
 `_run()` returns a string in every language, and may also print. An empty string
 prints nothing, so semantics that print everything themselves end with
-`return ""`. Returning anything else is still a specification error, which
-catches a forgotten `return`.
+`return ""`. Returning anything else fails the program, which catches a forgotten
+`return`.
 
 `void` was considered, since it suits semantics that only print. It was rejected
 because it breaks every existing Java specification, Haskell's pure `_run` can
@@ -400,8 +432,8 @@ produce output only by returning it, and a returned answer is easier to test.
 The program's stdout and stderr are `plcc-rep`'s own, so text appears as the
 program prints it, partial lines included. To keep the order right:
 
-- the interpreter makes sure everything the program printed has been written
-  before it sends its answer;
+- the interpreter flushes stdout before it writes an error, and makes sure
+  everything printed has been written before it sends its answer;
 - `plcc-rep` flushes its own output before it sends a `run`.
 
 Printed text that precedes an error stays visible.
@@ -420,10 +452,14 @@ the program sees end of file.
   `plcc-rep` runs nothing further. If the status is 0, it exits 0 and says
   nothing. If the status is another number, it reports on stderr that the
   interpreter exited with that status, and exits with it.
+- **Exiting is the extension's job to support,** because languages differ:
+  Python and Haskell raise an exception, while Java and Node stop at once. When
+  the semantics exit in their language's ordinary way, the interpreter ends with
+  that status, and text already printed still appears.
 - **^C.** `plcc-rep` exits 130, as it does today.
-- **The interpreter ends before it is ready.** This is a specification error, as
-  it is today. If the cause is an extension that does not accept `--session`,
-  the message says that the extension needs updating.
+- **The interpreter ends before it is ready.** `plcc-rep` says that the
+  specification has an error, as it does today, and exits 1. If the
+  cause is an extension that does not accept `--session`, the message says that the extension needs updating.
 
 `plcc-rep` must never wait forever on an interpreter that has ended, including
 one that ends before it opens the channel.
@@ -570,6 +606,9 @@ April 2027, which leaves time to update the course before Fall 2027.
 - The pages for `plcc-scan`, `plcc-parse`, and `plcc-rep` show how to send
   results and errors to one file with `> out.txt 2>&1`, and note that Windows
   PowerShell 5.1 adds text of its own to the error lines.
+- The guides and language pages describe `LanguageError` as the way to show a
+  clean message, and no longer mention runtime errors and specification errors as
+  kinds.
 - The guides and language pages no longer forbid printing from `_run()`.
 - `CONTRIBUTING.md`, under "Documentation examples", no longer says that
   `plcc-rep` puts specification errors on stdout.
@@ -580,6 +619,8 @@ April 2027, which leaves time to update the course before Fall 2027.
 - Names and locations of modules and classes for the stage code.
 - How the caret lines up when the line contains tabs, and how a very long line is
   shortened.
+- How a very long traceback, such as one from deep recursion, is shortened, and
+  whether the runtime's own frames are left out.
 - How `-v` events are produced once scanning and parsing are in-process.
 - The exact wording of new messages.
 
@@ -611,13 +652,13 @@ April 2027, which leaves time to update the course before Fall 2027.
 - [2026-06-17-093-incremental-parsing-repl-design.md](2026-06-17-093-incremental-parsing-repl-design.md),
   in part: how the parser signals input to hold. The behavior stands.
 - [2026-06-27-rep-error-taxonomy-design.md](2026-06-27-rep-error-taxonomy-design.md),
-  in part: the protocol runs on its own channel rather than on stdout, and
-  errors are shown on stderr.
+  in part: its kinds of error for anything that happens once a session has
+  started, and its records. `LanguageError` stays, and shows only its message.
 - [2026-07-23-issues-162-165-run-contract-design.md](2026-07-23-issues-162-165-run-contract-design.md),
   in part: the rule that `_run()` must never write to stdout. The rule that it
   returns a string stands.
 - [2026-12-21-rep-runtime-errors-design.md](2026-12-21-rep-runtime-errors-design.md),
-  in part: records are no longer sent on stdout, errors are shown on stderr, and
-  extensions that do not change no longer keep working.
+  in part: its records, its labels, and that a wrong return type ends the session.
+  The rule that an exception does not end a session stands.
 - [2026-12-25-rep-partial-stdout-line-design.md](2026-12-25-rep-partial-stdout-line-design.md),
   entirely: printed text no longer shares a stream with records.
